@@ -30,11 +30,28 @@ notation, and a web font.
 - An optional preview of the next scale.
 - Settings are remembered in the browser.
 
+## Milde scale studies
+
+`milde/` is a second page, an interactive edition of Ludwig Milde's 25 Studies in Scales and
+Chords for bassoon, Op. 24. Run locally, it is at <http://localhost:8000/milde/>. It shows and
+plays each study, with a choice of tempo and of bars to repeat.
+
+The notes were scanned from the Hofmeister edition (plate 7381) and corrected against it.
+Dynamics and hairpins are left out. These bars differ from the print, which seems to have a
+misprint or a missing sign there: study 4 bar 47, study 11 bar 7, study 14 bar 24, study 16
+bars 17 and 25, study 20 bar 11 and study 22 bar 30.
+
+`musicxml/milde-op24-musicxml.zip` holds the same 25 studies as MusicXML, for notation
+programs such as MuseScore.
+
 ## Files
 
 - `index.html`: the page and its styles
 - `app.js`: scales and spelling, notation, sound, transport and controls
-- `straight/`: one bassoon sample per note, named by MIDI number (22 to 89)
+- `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), used by both pages
+- `milde/`: the Milde page; `studies.js` holds the notes as text, in a format described in its
+  `app.js`
+- `musicxml/`: the Milde studies as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont
 
 ## Sample credits
