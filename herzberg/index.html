@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Herzberg scale patterns</title>
+<meta name="claude:search" content="A practice tool for bassoon players built on Norman Herzberg's daily scale routine. It shows and plays any scale over the whole range of the bassoon in eight articulation patterns, each starting one step higher. Players can play along with the notes, or play against a held reference pitch while the music shows how many cents to adjust each note for just intonation. Black notes on white music paper with a navy blue control panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="../common/score.css">
+<link rel="modulepreload" href="../common/theory.js">
+<link rel="modulepreload" href="../common/ui.js">
+<link rel="modulepreload" href="../common/sound.js">
+<link rel="modulepreload" href="../common/transport.js">
+<link rel="modulepreload" href="../common/engrave.js">
+<link rel="modulepreload" href="../common/score.js">
+<link rel="modulepreload" href="../common/player.js">
+<link rel="modulepreload" href="patterns.js">
+<style>
+.pick{grid-template-columns:44px minmax(0,130px) 44px minmax(0,220px)}
+#patterns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:14px}
+#patterns button{background:var(--bg);color:#13294b;border:1.5px solid #13294b66;padding:5px 4px 7px;font-size:15px;line-height:1.15;font-weight:500}
+#patterns b{display:block;font-size:19px;font-weight:800}
+#patterns button:hover{background:var(--glow)}
+#patterns [aria-pressed=true]{background:#13294b;color:#fff}
+#hint{margin:10px 0 0;color:var(--soft)}
+.score .label{font:700 12.5px "Alegreya Sans",system-ui,sans-serif;fill:var(--ink);stroke:none;text-anchor:middle}
+.score .label.on{font-size:16px}
+.go{grid-template-columns:minmax(130px,180px) auto minmax(0,340px) minmax(0,1fr)}
+@media(max-width:900px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}#more{justify-self:stretch;grid-column:auto;min-height:44px}#patterns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.pick{grid-template-columns:44px minmax(0,1fr) 44px}#type{grid-column:1/-1}.go{padding-block:8px}#play{min-height:44px}#more{grid-column:auto;min-height:44px}}
+</style></head><body>
+<main>
+<header><h1>Norman Herzberg’s scale patterns for bassoon</h1>
+<h2 id="name">C major</h2>
+<div class="pick"><button id="prev" aria-label="Previous key, a fifth down">←</button><select id="key" aria-label="Key"></select><button id="next" aria-label="Next key, a fifth up">→</button><select id="type" aria-label="Scale type"><option value="major">Major</option><option value="melodic">Melodic minor</option><option value="harmonic">Harmonic minor</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="aeolian">Aeolian (natural minor)</option><option value="locrian">Locrian</option></select></div>
+<span id="about">&nbsp;</span></header>
+<div id="patterns" role="group" aria-label="Pattern"></div>
+<p id="hint" hidden></p>
+<p id="msg" role="status"></p>
+<div id="music" class="staff score" role="img"></div>
+</main>
+<section class="panel" aria-label="Controls"><div class="in">
+<div class="go">
+<button id="play" disabled>Loading</button>
+<div><label for="bpm">Quarter notes a minute</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="20" max="200" value="60"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
+<div><label for="tone">Tone you hear</label><select id="tone"><option value="note">Play along, as written</option><option value="root">Reference pitch, on the keynote</option><option value="below">Play along, an octave below</option><option value="above">Play along, an octave above</option></select></div>
+<button id="more" aria-expanded="false" aria-controls="set">Settings</button>
+</div>
+<div id="set" hidden><div class="f">
+<div><label for="after">After each pattern</label><select id="after"><option value="next">Go on, stop after pattern 8</option><option value="keys">Go on, then up a fifth</option><option value="again">Play it again</option><option value="stop">Stop</option></select></div>
+<div><label for="top">Highest note</label><select id="top"></select></div>
+<div><label for="times">Play each loop</label><select id="times"><option value="1">Once</option><option value="2" selected>Twice</option><option value="4">4 times</option></select></div>
+<div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
+<div><label for="clef">Clef</label><select id="clef"><option value="auto">Tenor clef when high</option><option value="bass">Always bass clef</option></select></div>
+<label>Bassoon volume<input id="vol" type="range" min="0" max="100" value="80"></label>
+<label>Metronome volume<input id="click" type="range" min="0" max="100" value="40"></label>
+<label class="chk"><input id="acc" type="checkbox">Accidentals, no key signature</label>
+<label class="chk"><input id="count" type="checkbox" checked>Four-beat count-in</label>
+</div>
+<small>Click any note to start from there. Space starts and stops. Patterns and tuning chart from the Herzberg Daily Routine. Bassoon samples adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>: trimmed, retuned, levelled and smoothed to a straight tone.</small></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

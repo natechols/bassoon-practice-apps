@@ -2,7 +2,11 @@
 
 Interactive practice applets for bassoon.
 
-The scale pattern webapp plays each scale slurred, in 16 beats, so that scales run on in steady time. The notes are shown on screen and the current one is highlighted.
+- `scales/`: one-octave scales in every key, climbing by semitone
+- `herzberg/`: Norman Herzberg's full-range scale patterns in eight articulations
+- `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
+
+Each shows the notes on screen, plays them on a bassoon and highlights the current one.
 
 Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples as noted below.
 
@@ -12,12 +16,14 @@ There is no build step. Serve the folder and open it in a browser:
 
     python3 -m http.server 8000
 
-Then go to <http://localhost:8000>. Opening `index.html` directly from disk won't work,
-because browsers block a page on disk from loading the sound files. The page also needs an
-internet connection to load [VexFlow](https://www.vexflow.com) 5.0.0, which draws the
+Then go to <http://localhost:8000>, which links to each app. Opening a page directly from disk
+won't work, because browsers block a page on disk from loading scripts and sound files. The pages
+also need an internet connection to load [VexFlow](https://www.vexflow.com) 5.0.0, which draws the
 notation, and a web font.
 
-## What it does
+## Scale practice
+
+Plays each scale slurred, in 16 beats, so that scales run on in steady time.
 
 - Two patterns: up to the ninth and back down to the second in one long slur (1–9–1), or up
   to the octave and back from it in two slurs (1–8, 8–1).
@@ -30,9 +36,26 @@ notation, and a web font.
 - An optional preview of the next scale.
 - Settings are remembered in the browser.
 
+## Herzberg scale patterns
+
+Each of the eight articulations starts one step higher in the scale than the last. The scale runs
+up to a top note, down to a bottom note and back to the start, turning where it must so that the
+starting note comes back on the beat. The top note is the highest one that fits, up to a limit you
+choose.
+
+- Play along with the written notes, or an octave away, or play against the keynote held as a
+  reference pitch.
+- With the reference pitch, the number under each note is how many cents to raise or lower it from
+  equal temperament to be in tune with that pitch, for example −14 for a major third.
+- Major, minor and modal scales; each loop once, twice or 4 times; one pattern, all eight, or on
+  round the circle of fifths.
+
+The patterns and the tuning chart come from the "Herzberg Daily Routine" handout. It gives C and
+B major in full, and the other keys are worked out by the same rule.
+
 ## Milde scale studies
 
-`milde/` is a second page, an interactive edition of Ludwig Milde's 25 Studies in Scales and
+`milde/` is an interactive edition of Ludwig Milde's 25 Studies in Scales and
 Chords for bassoon, Op. 24. Run locally, it is at <http://localhost:8000/milde/>. It shows and
 plays each study, with a choice of tempo and of bars to repeat.
 
@@ -46,13 +69,26 @@ programs such as MuseScore.
 
 ## Files
 
-- `index.html`: the page and its styles
-- `app.js`: scales and spelling, notation, sound, transport and controls
-- `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), used by both pages
-- `milde/`: the Milde page; `studies.js` holds the notes as text, in a format described in its
-  `app.js`
+- `index.html`: links to the apps
+- `scales/`, `herzberg/`, `milde/`: one folder per app, with its page, the styles only it uses and
+  its `app.js`. `herzberg/patterns.js` works out the patterns and holds the tuning chart, and
+  `milde/studies.js` holds the notes of the studies as text.
+- `common/`: code and styles shared by the apps
+  - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
+  - `theory.js`: notes, keys and scales
+  - `ui.js`: remembered settings and controls
+  - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
+  - `engrave.js`: helpers for drawing music with VexFlow
+  - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
+    plays it in step
+- `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
+  temperament at A=440
 - `musicxml/`: the Milde studies as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont
+
+To add an app, make a folder with an `index.html` that loads `../common/style.css`, VexFlow and its
+own `app.js` as a module. An app that shows written-out music can hand its notes to `score.js` and
+`player.js`, as `herzberg/app.js` does.
 
 ## Sample credits
 
