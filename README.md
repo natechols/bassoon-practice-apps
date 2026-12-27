@@ -5,8 +5,9 @@ Interactive practice applets for bassoon.
 - `scales/`: one-octave scales in every key, climbing by semitone
 - `herzberg/`: Norman Herzberg's full-range scale patterns in eight articulations
 - `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
+- `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
 
-Each shows the notes on screen, plays them on a bassoon and highlights the current one.
+Each shows the notes on screen, plays them and highlights the current one.
 
 Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples as noted below.
 
@@ -69,12 +70,31 @@ bars 17 and 25, study 20 bar 11 and study 22 bar 30.
 `musicxml/milde-op24-musicxml.zip` holds the same 25 studies as MusicXML, for notation
 programs such as MuseScore.
 
+## Mozart concerto play-along
+
+`mozart/` plays the exposition of the first movement of the Bassoon Concerto in B♭, K. 191
+(bars 1 to 97), with an orchestra of oboes, horns and strings.
+
+- It starts at bar 32, so that three bars of orchestra lead into the solo. Any other bars can be
+  chosen, and repeated.
+- Shows the bassoon part, the full score, or the orchestra alone. The full score is drawn by
+  [Verovio](https://www.verovio.org) 6.5.0, which loads from the internet the first time it is shown.
+- Plays the orchestra alone, or the orchestra with the bassoon.
+- Starts at 116 quarter notes a minute and A=440; both can be changed.
+
+The notes are those of `exposition.xml`, MusicXML converted from the Mutopia Project's edition
+(2006/02/25-686, after Breitkopf & Härtel), with the third note of bar 83 in the violins corrected
+from E natural to E flat. A single small note is played on the beat at its written length, up to
+half of the note it leads to. Trills start on the upper note. The ossia in bar 70 is shown only in
+the full score, and isn't played.
+
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`: one folder per app, with its page, the styles only it uses and
+- `scales/`, `herzberg/`, `milde/`, `mozart/`: one folder per app, with its page, the styles only it uses and
   its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
+  In `mozart/`, `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `theory.js`: notes, keys, scales and the tuning chart
@@ -85,8 +105,11 @@ programs such as MuseScore.
     plays it in step
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
+- `orchestra/`: the notes of each orchestral instrument in one MP3 file, and `samples.js`, which
+  says where each note is
 - `musicxml/`: the Milde studies as MusicXML files
-- `tools/make_samples.py`: rebuilds `straight/` from the original soundfont
+- `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;
+  `tools/make_orchestra.py` does the same for `orchestra/`
 
 To add an app, make a folder with an `index.html` that loads `../common/style.css`, VexFlow and its
 own `app.js` as a module. An app that shows written-out music can hand its notes to `score.js` and
@@ -99,3 +122,7 @@ packaged in [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), 
 licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). They have
 been trimmed, retuned, levelled and smoothed to a straight tone. Notes above G5 are shifted
 up from G5.
+
+The files in `orchestra/` are adapted from
+[VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, which is
+in the public domain (CC0). They have been trimmed, tuned and levelled.

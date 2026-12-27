@@ -5,26 +5,34 @@ import { $, num } from './ui.js';
 const FIRST_SAMPLE = 22, LAST_SAMPLE = 89;                 // an octave either side of low B-flat to high F
 const HEAD = 0.08;                                         // start this far in, past the sample's attack
 const files = {}, buffers = {}, live = new Set();
-let bus, clickBus;
+let bus, clickBus, extras = [];
 export let ctx;
 const rate = () => num('a4') / 440;
 const curve = up => Float32Array.from({ length: 33 }, (_, i) => Math.sin((up ? i : 32 - i) / 32 * Math.PI / 2));
 const IN = curve(true), OUT = curve(false);
 
 // Fetch every sample, showing progress on the play button, and enable it at the end.
-export async function loadSamples() {
-  const total = LAST_SAMPLE - FIRST_SAMPLE + 1;
+// more: other sound files that the page needs, as { url, ready }. ready is given the decoded sound
+// before the first note plays.
+export async function loadSamples(more = []) {
+  const total = LAST_SAMPLE - FIRST_SAMPLE + 1 + more.length;
+  const progress = () => { $('play').textContent = `Loading ${Math.round(++done / total * 100)}%`; };
   let done = 0;
   try {
-    await Promise.all(Array.from({ length: total }, async (_, i) => {
+    await Promise.all([...Array.from({ length: LAST_SAMPLE - FIRST_SAMPLE + 1 }, async (_, i) => {
       const r = await fetch(new URL(`../straight/${FIRST_SAMPLE + i}.mp3`, import.meta.url));
       if (!r.ok) throw new Error('sample ' + (FIRST_SAMPLE + i));
       files[FIRST_SAMPLE + i] = await r.arrayBuffer();
-      $('play').textContent = `Loading ${Math.round(++done / total * 100)}%`;
-    }));
+      progress();
+    }), ...more.map(async ({ url, ready }) => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(url);
+      extras.push({ data: await r.arrayBuffer(), ready });
+      progress();
+    })]);
     $('play').disabled = false; $('play').textContent = 'Start';
   } catch {
-    $('play').textContent = 'No sound'; $('msg').textContent = 'The bassoon sounds could not load. Reload the page to try again.';
+    $('play').textContent = 'No sound'; $('msg').textContent = 'The sounds could not load. Reload the page to try again.';
   }
 }
 // Browsers only allow this after a click or a key press.
@@ -36,7 +44,11 @@ export async function startAudio() {
     levels();
   }
   const resumed = ctx.resume();
-  await Promise.all(Object.keys(files).map(async m => { buffers[m] ??= looped(await ctx.decodeAudioData(files[m].slice(0)), +m); }));
+  const waiting = extras; extras = [];
+  await Promise.all([
+    ...Object.keys(files).map(async m => { buffers[m] ??= looped(await ctx.decodeAudioData(files[m].slice(0)), +m); }),
+    ...waiting.map(async x => x.ready(await ctx.decodeAudioData(x.data))),
+  ]);
   await resumed;
 }
 // Find a loop of whole vibrations inside the steady tone and blend its seam, so that a
@@ -63,18 +75,21 @@ function levels() {
 }
 // Call when a control changes, to retune or rebalance what is sounding.
 export function soundChanged(f) {
-  if (f === 'a4') for (const v of live) v.src.playbackRate.setTargetAtTime(rate(), ctx.currentTime, .02);
+  if (f === 'a4') for (const v of live) v.src.playbackRate.setTargetAtTime(rate() * v.shift, ctx.currentTime, .02);
   if (f === 'vol' || f === 'click') levels();
 }
 
 // Start a note at time t, rising over `rise` seconds. It sounds until endVoice. With no fresh
 // attack, a note that starts while the last one fades makes a slur.
-export function startVoice(midi, t, rise, loud = 1) {
-  const src = ctx.createBufferSource(), gain = ctx.createGain(), b = buffers[midi];
-  src.buffer = b.buffer; src.loop = true; src.loopStart = b.from; src.loopEnd = b.to; src.playbackRate.value = rate();
+// Another instrument gives its own sample, { buffer, from, to }, without from and to if it doesn't
+// loop. head is where to start in it, shift how much faster to play it, and out where it goes.
+export function startVoice(midi, t, rise, loud = 1, { sample, head = HEAD, shift = 1, out = bus } = {}) {
+  const src = ctx.createBufferSource(), gain = ctx.createGain(), b = sample || buffers[midi];
+  src.buffer = b.buffer; src.playbackRate.value = rate() * shift;
+  if (b.to) { src.loop = true; src.loopStart = b.from; src.loopEnd = b.to; }
   gain.gain.value = 0; gain.gain.setValueCurveAtTime(loud === 1 ? IN : IN.map(v => v * loud), t, rise);
-  src.connect(gain).connect(bus); src.start(t, HEAD);
-  const v = { src, gain, midi, loud };
+  src.connect(gain).connect(out); src.start(t, head);
+  const v = { src, gain, midi, loud, shift, out };
   live.add(v); src.onended = () => live.delete(v);
   return v;
 }

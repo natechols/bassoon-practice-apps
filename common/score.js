@@ -77,11 +77,11 @@ function makeBar(bar, sig, clefAt) {
   bar.notes.forEach((n, i) => {
     const c = shownClef(n);
     if (c !== clef) { clef = c; if (i) tickables.push(new VF.ClefNote(c, 'small')); }
-    const opts = { clef, keys: [n.rest ? (clef === 'bass' ? 'd/3' : 'a/3') : n.letter.toLowerCase() + '/' + n.octave],
+    const opts = { clef, keys: [n.rest ? (clef === 'bass' ? (n.value === 1 ? 'f/3' : 'd/3') : (n.value === 1 ? 'c/4' : 'a/3')) : n.letter.toLowerCase() + '/' + n.octave],
       duration: { 1: 'w', 2: 'h', 4: 'q' }[n.value] || String(n.value) };
-    if (n.rest) opts.duration += 'r'; else opts.autoStem = true;
+    if (n.rest) { opts.duration += 'r'; opts.alignCenter = bar.notes.length === 1; } else opts.autoStem = true;
     if (n.dot) opts.dots = 1;
-    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: '16' }) : new VF.StaveNote(opts);
+    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: String(n.drawn || 16) }) : new VF.StaveNote(opts);
     if (n.dot) VF.Dot.buildAndAttach([v], { all: true });
     if (marks[i]) v.addModifier(new VF.Accidental(marks[i]), 0);
     v.data = n; notes.push(v);
@@ -199,8 +199,12 @@ function render(extra) {
       m.voice.draw(c, st);
       for (const b of m.beams) b.setContext(c).draw();
       for (const t of m.tups) if (t.show) t.setContext(c).draw();
-      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: top - 8 - (i ? 0 : 6) }, back).textContent = idx + 1;
+      // The bar number goes above a high note that would run into it.
+      const near = m.notes.filter(v => !v.data.rest && v.getAbsoluteX() < x + 24), clear = Math.min(...near.map(v => Math.min(v.getStemExtents().topY, v.getYs()[0] - 8)));
+      const numY = top - 8 - (i ? 0 : 6);
+      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: i && clear < numY + 4 ? Math.min(numY, clear - 3) : numY }, back).textContent = idx + 1;
       barBoxes[idx] = { x, w: width, row: ri };
+      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 }, svg).textContent = m.bar.text;
       for (const v of m.notes) {
         const el = v.getSVGElement?.(), X = v.getAbsoluteX();
         all.push(v); drawn.push({ el, x: X, row: ri, n: v.data });

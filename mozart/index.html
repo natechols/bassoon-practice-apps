@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mozart Bassoon Concerto play-along</title>
+<meta name="claude:search" content="A play-along for the exposition of the first movement of Mozart's Bassoon Concerto in B-flat, K. 191, bars 1 to 97. The orchestra plays from the full score while the bassoon part, the full score or the orchestra alone is shown as sheet music, with the notes being played highlighted. Controls set the tempo, whether the solo bassoon is heard, a range of bars to repeat, the volumes and the reference pitch. Black notes on white music paper with a navy blue control panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="../common/score.css">
+<link rel="modulepreload" href="../common/theory.js">
+<link rel="modulepreload" href="../common/ui.js">
+<link rel="modulepreload" href="../common/sound.js">
+<link rel="modulepreload" href="../common/transport.js">
+<link rel="modulepreload" href="../common/engrave.js">
+<link rel="modulepreload" href="../common/score.js">
+<link rel="modulepreload" href="../orchestra/samples.js">
+<link rel="modulepreload" href="musicxml.js">
+<link rel="modulepreload" href="orchestra.js">
+<link rel="modulepreload" href="fullscore.js">
+<link rel="preload" href="exposition.xml" as="fetch" crossorigin>
+<style>
+.shown{width:240px}.shown label{color:var(--soft)}
+.shown select{background:var(--bg);border:1.5px solid #13294b66;color:#13294b}
+.go{column-gap:22px;grid-template-columns:minmax(110px,140px) auto minmax(0,244px) auto auto minmax(0,1fr)}
+.bars{display:grid;grid-template-columns:56px auto 56px auto auto;gap:8px;align-items:center;margin-top:4px}
+#full,#orchestra{overflow-x:auto}
+.pages{position:relative;min-width:760px}
+.pages .stem{fill:currentColor}.pages .on .stem{fill:var(--hot)}
+.pages>div{position:absolute;pointer-events:none}
+.pages .veil{background:var(--bg);opacity:.68}
+.pages .glow{background:var(--glow);mix-blend-mode:multiply;border-radius:6px}
+.pages .start{width:12px!important;height:9px!important;background:var(--hot);clip-path:polygon(0 0,100% 0,50% 100%)}
+@media(max-width:1000px){.go{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:560px){.shown{width:auto}.go{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:12px}#play,.tempo{grid-column:span 3}.hear{grid-column:span 4}#loopbox{grid-column:span 2}.barbox{grid-column:1/-1;order:1}#more{order:2}.bars{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto}}
+</style></head><body>
+<main>
+<header><h1>Mozart, Bassoon Concerto in B♭ major, K. 191</h1>
+<h2 id="name">Allegro, exposition</h2>
+<div class="shown"><label for="show">Show</label><select id="show"><option value="solo">Bassoon part</option><option value="full">Orchestra and bassoon</option><option value="orchestra">Orchestra alone</option></select></div>
+<span id="about">97 bars. The solo begins in bar 35, after three bars of orchestra.</span></header>
+<p id="msg" role="status"></p>
+<div id="music">
+<div id="part" class="staff score" role="img" aria-label="The bassoon part, shown as sheet music"></div>
+<div id="full" class="staff score" role="img" aria-label="The full score, shown as sheet music" hidden></div>
+<div id="orchestra" class="staff score" role="img" aria-label="The orchestral score without the solo bassoon, shown as sheet music" hidden></div>
+</div>
+</main>
+<section class="panel" aria-label="Controls"><div class="in">
+<div class="go">
+<button id="play" disabled>Loading</button>
+<div class="tempo"><label for="bpm">Quarter notes a minute</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="40" max="160" value="116"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
+<div class="hear"><label for="hear">Hear</label><select id="hear"><option value="orchestra">Orchestra alone</option><option value="both">Orchestra and bassoon</option></select></div>
+<div class="barbox"><span class="lab">Play bars</span><div class="bars"><input id="from" type="number" inputmode="numeric" min="1" value="32" aria-label="First bar"><span>to</span><input id="to" type="number" inputmode="numeric" min="1" value="97" aria-label="Last bar"><button id="entry" title="From bar 32, three bars before the solo">Solo</button><button id="all">All</button></div></div>
+<label class="chk" id="loopbox"><input id="loop" type="checkbox">Repeat</label>
+<button id="more" aria-expanded="false" aria-controls="set">Settings</button>
+</div>
+<div id="set" hidden><div class="f">
+<label>Orchestra volume<input id="orch" type="range" min="0" max="100" value="80"></label>
+<label>Bassoon volume<input id="vol" type="range" min="0" max="100" value="55"></label>
+<label>Metronome volume<input id="click" type="range" min="0" max="100" value="0"></label>
+<div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
+</div>
+<small>Click any note to start from there. Space starts and stops. Score from the <a href="https://www.mutopiaproject.org">Mutopia Project</a> (2006/02/25-686), after Breitkopf &amp; Härtel, with bar 83 corrected. Orchestra: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios, CC0. Bassoon adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

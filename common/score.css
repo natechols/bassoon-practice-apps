@@ -15,6 +15,7 @@ main :focus-visible{outline-color:var(--hot)}
 .staff.score .slur{stroke-width:.7}
 .score .stem{fill:none;stroke:currentColor;stroke-width:1.4}
 .score .num{font:600 11px "Alegreya Sans",system-ui,sans-serif;fill:var(--soft);stroke:none}
+.score .text{font:700 13px "Alegreya Sans",system-ui,sans-serif;fill:var(--ink);stroke:none}
 .score .start{fill:var(--hot);stroke:none}
 
 .panel{position:sticky;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
