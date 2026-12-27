@@ -1,0 +1,28 @@
+/* Pages built around a long piece of music (common/score.js): a picker in the heading, and a
+   control bar that stays at the bottom of the window with further settings folded away. */
+main{padding-block:18px 24px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:end}
+h1{grid-column:1/-1}
+h2{font-size:clamp(32px,5.5vw,50px)}
+main :focus-visible{outline-color:var(--hot)}
+#about{color:var(--soft);grid-column:1/-1;font-variant-numeric:tabular-nums}
+.pick{display:grid;grid-template-columns:44px minmax(0,210px) 44px;gap:6px}
+.pick button,.pick select{background:var(--bg);border:1.5px solid #13294b66;color:#13294b}.pick select{margin:0}
+.pick button:hover{background:var(--glow)}
+
+.score{margin-top:14px;cursor:pointer}
+.score .veil{fill:var(--bg);stroke:none;opacity:.68}
+.staff.score .slur{stroke-width:.7}
+.score .stem{fill:none;stroke:currentColor;stroke-width:1.4}
+.score .num{font:600 11px "Alegreya Sans",system-ui,sans-serif;fill:var(--soft);stroke:none}
+.score .start{fill:var(--hot);stroke:none}
+
+.panel{position:sticky;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+#play{color:#13294b;min-height:52px;border-radius:26px}
+.go{display:grid;gap:10px 28px;align-items:end;padding-block:12px}
+.go,.f{font-size:16px}
+#more{justify-self:end}
+#set{border-top:var(--rule);padding-block:14px 16px;max-height:55vh;overflow-y:auto}
+.f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;align-items:end}
+@media(max-width:900px){.go{gap:8px 16px}#play{align-self:end}.f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{grid-template-columns:minmax(0,1fr)}.pick{grid-template-columns:44px minmax(0,1fr) 44px}.go{grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}div.num{grid-template-columns:40px minmax(0,1fr) 40px}#more{justify-self:stretch;grid-column:1/-1;min-height:40px}#play{padding:0}}

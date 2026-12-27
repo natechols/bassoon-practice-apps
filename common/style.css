@@ -1,0 +1,33 @@
+/* Styles for every page: white music paper above a navy control panel. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#4a5468;--navy:light-dark(#13294b,#0e1f3b);--hot:#0b57d8;--glow:#dce8ff;--rule:1px solid #ffffff2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main,.in{width:100%;max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+main{flex:1}
+h1{font-size:18px;margin:0;color:var(--soft);font-weight:700}
+h2{line-height:1.05;margin:0;font-weight:800}
+#msg:empty{display:none}#msg{margin:8px 0;font-weight:700}
+
+/* Music */
+.staff svg{display:block;width:100%;height:auto;overflow:visible}
+.staff .on,.staff .on *{fill:var(--hot);stroke:var(--hot)}
+.staff .glow{fill:var(--glow);stroke:none}
+.staff .slur{fill:currentColor;stroke:currentColor;stroke-width:.8}
+
+/* Controls */
+.panel{background:var(--navy);color:#fff}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:8px;background:#ffffff1a;font-weight:700;padding:0 14px}
+button:hover{background:#ffffff33}
+:focus-visible{outline:3px solid #9cc3ff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#play{background:#fff;color:var(--navy);font-size:21px;font-weight:800}
+label,.lab{display:block;color:#d3ddee}
+select,.num input,.bars input{width:100%;height:44px;border:1px solid #ffffff59;border-radius:8px;background:#ffffff12;font-weight:700;margin-top:4px}
+select{font-size:17px;padding-inline:10px}option{color:#13294b;background:#fff}
+div.num{display:grid;grid-template-columns:44px 72px 44px;gap:6px;margin-top:4px}div.num button{padding:0}
+.num input,.bars input{font-size:19px;text-align:center;margin:0;appearance:textfield}input::-webkit-inner-spin-button{display:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:#fff}.chk input{flex:none;width:22px;height:22px;accent-color:#fff;margin:0}
+input[type=range]{display:block;width:100%;height:44px;accent-color:#fff;margin:4px 0 0}
+small{display:block;font-size:14px;color:#b9c6dc;padding-top:14px}small a{color:inherit}
