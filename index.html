@@ -5,17 +5,39 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common/style.css">
 <style>
-main{padding-block:32px}
-h1{font-size:clamp(32px,5.5vw,50px);line-height:1.05;color:var(--ink);font-weight:800;margin-bottom:20px}
-ul{list-style:none;margin:0;padding:0;max-width:680px}
-li{border-top:1px solid #13294b33;padding:14px 0}
-li a{color:var(--hot);font-size:22px;font-weight:700}
-p{margin:4px 0 0;color:var(--soft)}
+main{flex:none;padding-block:20px 28px}
+h2{font-size:clamp(34px,6vw,52px)}
+#music{margin-top:14px;min-height:90px}
+#music .num{display:none}
+.panel{flex:1;padding-block:28px max(24px,env(safe-area-inset-bottom))}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+nav a{display:block;padding:16px 20px 20px;border-radius:8px;background:#ffffff1a;color:#d3ddee;text-decoration:none}
+nav a:hover{background:#ffffff33}
+nav b{display:block;margin-bottom:4px;color:#fff;font-size:21px;line-height:1.2;font-weight:800}
+@media(max-width:860px){nav{grid-template-columns:minmax(0,1fr);gap:10px}}
 </style></head><body>
-<main><h1>Bassoon practice apps</h1>
-<ul>
-<li><a href="scales/">Scale practice</a><p>One-octave scales in every key, climbing by semitone.</p></li>
-<li><a href="herzberg/">Herzberg scale patterns</a><p>Full-range scales in eight articulations, with a reference pitch and just-intonation adjustments.</p></li>
-<li><a href="milde/">Milde scale studies</a><p>The 25 Studies in Scales and Chords, Op. 24.</p></li>
-</ul></main>
+<main>
+<header><h1>Interactive practice for bassoon</h1><h2>Bassoon practice apps</h2></header>
+<div id="music" class="staff" aria-hidden="true"></div>
+</main>
+<div class="panel"><nav class="in" aria-label="Apps">
+<a href="scales/"><b>Scale practice</b>Slurred scales up to the octave or ninth and back, climbing by semitone.</a>
+<a href="herzberg/"><b>Herzberg scale patterns</b>Full-range scales in eight articulations, to play along with or tune against a reference pitch.</a>
+<a href="milde/"><b>Milde scale studies</b>The 25 Studies in Scales and Chords, Op. 24, with a choice of tempo and bars to repeat.</a>
+</nav></div>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
+<script type="module">
+// A line of music for decoration: two octaves up and back.
+import { parse, createScore } from './common/score.js';
+const piece = parse({ sig: -2, time: '4/4', tonic: 10, music: `
+  Bb1/8[( C2/8 D2/8 Eb2/8] F2/8[ G2/8 A2/8 Bb2/8] |
+  C3/8[ D3/8 Eb3/8 F3/8] G3/8[ A3/8 Bb3/8 C4/8]) |
+  D4/8[( C4/8 Bb3/8 A3/8] G3/8[ F3/8 Eb3/8 D3/8] |
+  C3/8[ Bb2/8 A2/8 G2/8] F2/8[ Eb2/8 D2/8 C2/8])` });
+const box = document.getElementById('music'), score = createScore(box, { piece, first: 0, last: 3, from: 0 }, { bassOnly: () => true, explicit: () => false });
+if (window.VexFlow) {
+  document.fonts.load('30px Bravura').finally(score.render);
+  addEventListener('resize', score.render);
+}
+</script>
 </body></html>
