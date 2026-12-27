@@ -225,7 +225,7 @@ const IN = curve(true), OUT = curve(false);
 async function load() {
   let done = 0;
   await Promise.all(Array.from({ length: LAST_SAMPLE - FIRST_SAMPLE + 1 }, async (_, i) => {
-    const r = await fetch(`straight/${FIRST_SAMPLE + i}.mp3`);
+    const r = await fetch(`../straight/${FIRST_SAMPLE + i}.mp3`);
     if (!r.ok) throw new Error('sample ' + (FIRST_SAMPLE + i));
     files[FIRST_SAMPLE + i] = await r.arrayBuffer();
     $('play').textContent = `Loading ${Math.round(++done / (LAST_SAMPLE - FIRST_SAMPLE + 1) * 100)}%`;
