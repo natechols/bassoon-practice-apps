@@ -9,10 +9,12 @@ h1{font-size:18px;margin:0;color:var(--soft);font-weight:700}
 h2{line-height:1.05;margin:0;font-weight:800}
 #msg:empty{display:none}#msg{margin:8px 0;font-weight:700}
 
-/* Music */
+/* Music, with tuning adjustments under the notes when there is a reference pitch */
+#hint{margin:10px 0 0;color:var(--soft)}
 .staff svg{display:block;width:100%;height:auto;overflow:visible}
 .staff .on,.staff .on *{fill:var(--hot);stroke:var(--hot)}
 .staff .glow{fill:var(--glow);stroke:none}
+.staff .label{font:700 12px "Alegreya Sans",system-ui,sans-serif;fill:var(--ink);stroke:none;text-anchor:middle}.staff .label.on{font-size:16px}
 .staff .slur{fill:currentColor;stroke:currentColor;stroke-width:.8}
 
 /* Controls */

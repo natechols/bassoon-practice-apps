@@ -1,9 +1,9 @@
-import { TYPES, pretty, keyOf, noteName } from '../common/theory.js';
+import { TYPES, pretty, keyOf, noteName, tuning, tuningHint } from '../common/theory.js';
 import { $, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
 import { loadSamples, soundChanged } from '../common/sound.js';
 import { parse, createScore } from '../common/score.js';
 import { createPlayer } from '../common/player.js';
-import { PATTERNS, piece, cents, centsText } from './patterns.js';
+import { PATTERNS, piece } from './patterns.js';
 
 const FIELDS = ['type', 'tone', 'bpm', 'after', 'top', 'times', 'a4', 'clef', 'vol', 'click', 'acc', 'count'];
 const FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];     // keys are listed round the circle of fifths
@@ -28,7 +28,7 @@ const view = { piece: make(pc, number), first: 0, last: 0, from: 0 };
 
 const score = createScore($('music'), view, {
   bassOnly: () => $('clef').value === 'bass', explicit: () => $('acc').checked,
-  label: n => reference() ? centsText(cents(n, view.piece.key, view.piece.pc)) : '',
+  label: n => reference() ? tuning(n, view.piece.key, view.piece.pc) : '',
 });
 // One time through the loop. The last time runs on to the closing note.
 function time(piece, pass, from = 0) {
@@ -64,7 +64,7 @@ function draw() {
   $('key').value = pc;
   for (const b of $('patterns').children) b.setAttribute('aria-pressed', +b.dataset.n === number);
   $('hint').hidden = !reference();
-  $('hint').textContent = `The numbers are cents to raise (+) or lower (−) each note from equal temperament, so that it is in tune with the ${pretty(view.piece.key.name)} you hear.`;
+  $('hint').textContent = tuningHint(view.piece.key);
   $('music').setAttribute('aria-label', `${title(pc)}, pattern ${number + 1}, ${PATTERNS[number].name}, shown as sheet music`);
   about();
   score.light(-1); score.render();

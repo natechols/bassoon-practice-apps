@@ -30,7 +30,9 @@ Plays each scale slurred, in 16 beats, so that scales run on in steady time.
 - Scales start on low B♭ and climb by semitone until the top note reaches the highest note you
   choose, from C3 to high F. They can also repeat, or stay on one scale.
 - Major, melodic and harmonic minor, Dorian, Phrygian, Lydian, Mixolydian, Aeolian and Locrian.
-- You hear the written note, the scale's root held, or an octave below or above.
+- You hear the written note, an octave below or above, or the scale's root held as a reference
+  pitch. With the reference pitch, the number under each note is how many cents to raise or lower
+  it from equal temperament to be in tune with that pitch.
 - Tempo from 20 to 200 BPM, and reference pitch from A=415 to 466.
 - Key signature or explicit accidentals; tenor clef for high scales, or bass clef throughout.
 - An optional preview of the next scale.
@@ -71,11 +73,11 @@ programs such as MuseScore.
 
 - `index.html`: links to the apps
 - `scales/`, `herzberg/`, `milde/`: one folder per app, with its page, the styles only it uses and
-  its `app.js`. `herzberg/patterns.js` works out the patterns and holds the tuning chart, and
+  its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
-  - `theory.js`: notes, keys and scales
+  - `theory.js`: notes, keys, scales and the tuning chart
   - `ui.js`: remembered settings and controls
   - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
   - `engrave.js`: helpers for drawing music with VexFlow

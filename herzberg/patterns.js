@@ -67,12 +67,3 @@ export function piece(pc, typeName, number, highest, repeated) {
   text.push(`bass ${l.start.name}/4 r/4`);
   return { ...l, music: text.join(' | '), sig: l.key.sig, time: '2/4', tonic: pc, threes: 1.5 };
 }
-
-// How far each interval above the reference pitch lies from equal temperament when it is tuned
-// pure, in cents: the tuning chart of the Herzberg routine. Indexed by scale step, then semitones.
-const JUST = [{ 0: 0 }, { 1: 12, 2: 4 }, { 3: 16, 4: -14 }, { 5: -2, 6: -10 }, { 6: 10, 7: 2 }, { 8: 14, 9: -16 }, { 10: -4, 11: -12 }];
-export function cents(note, key, pc) {
-  const step = deg(LETTERS.indexOf(note.letter) - key.letter), semitones = (note.midi - pc + 120) % 12;
-  return JUST[step][semitones];
-}
-export const centsText = c => c > 0 ? '+' + c : c < 0 ? '−' + -c : '0';

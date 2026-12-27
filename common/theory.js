@@ -30,3 +30,13 @@ export function keyOf(pc, type) {
   const letter = 'FCGDAEB'[(best.f + 8) % 7], alter = Math.floor((best.f + 1) / 7);
   return { letter: LETTERS.indexOf(letter), alter, sig: best.sig, name: letter + (alter ? SIGNS[alter] : '') };
 }
+
+// How far each interval above a reference pitch lies from equal temperament when it is tuned pure,
+// in cents: the tuning chart of the Herzberg Daily Routine. Indexed by scale step, then semitones.
+const JUST = [{ 0: 0 }, { 1: 12, 2: 4 }, { 3: 16, 4: -14 }, { 5: -2, 6: -10 }, { 6: 10, 7: 2 }, { 8: 14, 9: -16 }, { 10: -4, 11: -12 }];
+// The adjustment to print under a note, { letter, midi }, against the tonic: a key from keyOf and its pitch class.
+export function tuning(note, key, pc) {
+  const step = (LETTERS.indexOf(note.letter) - key.letter + 7) % 7, c = JUST[step][(note.midi - pc + 120) % 12];
+  return c > 0 ? '+' + c : c < 0 ? '−' + -c : '0';
+}
+export const tuningHint = key => `The numbers are cents to raise (+) or lower (−) each note from equal temperament, so that it is in tune with the ${pretty(key.name)} you hear.`;

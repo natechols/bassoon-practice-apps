@@ -1,4 +1,4 @@
-import { LETTERS, NATURAL, SIGNATURES, SIGNS, TYPES, pretty, alterIn, keyOf as keyFor, noteName } from '../common/theory.js';
+import { LETTERS, NATURAL, SIGNATURES, SIGNS, TYPES, pretty, alterIn, keyOf as keyFor, noteName, tuning, tuningHint } from '../common/theory.js';
 import { $, num, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
 import { ctx, startVoice, endVoice, silence, tick, heard, loadSamples, soundChanged } from '../common/sound.js';
 import { createTransport } from '../common/transport.js';
@@ -40,6 +40,7 @@ const clefOf = n => $('clef').value === 'auto' && LOW + n + span() > 67 ? 'tenor
 $('top').innerHTML = Array.from({ length: HIGHEST - 47 }, (_, i) => 48 + i).map(m =>
   `<option value="${m}">${noteName(m)}${{ 60: ', middle C', 72: ', C above middle C', 77: ', high F' }[m] || ''}</option>`).join('');
 $('top').value = 72;
+const reference = () => $('tone').value === 'root';           // the tonic is held as a reference pitch
 // ---- Settings, remembered in this browser ----
 const FIELDS = ['type', 'cycle', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'ahead', 'vol', 'click', 'count'];
 const { saved, save: store } = settings('bassoon-scales', FIELDS);
@@ -67,7 +68,7 @@ function draw(box, k, main) {
   // Staff steps from the top line up to the highest note: leave that much more room above the staff.
   const [l, o] = written(k, 8).key.split('/');
   const above = LETTERS.indexOf(l.toUpperCase()) + 7 * o - (clef === 'bass' ? 26 : 30);
-  const lift = Math.max(0, above * 5 + 4), H = 128 + lift;
+  const lift = Math.max(0, above * 5 + 4), H = 128 + lift + (reference() ? 18 : 0);
   const { svg, c } = newPicture(box, W, H * rows);
   const out = [];
   let top = 999, bottom = 0;
@@ -105,6 +106,15 @@ function draw(box, k, main) {
       out.push({ el: n.getSVGElement(), x: n.getAbsoluteX(), y: y1, h: y2 - y1 });
       bottom = Math.max(bottom, y2 + 6);
     }
+    if (reference()) {
+      const y = Math.max(...line.map(n => Math.max(floor, n.getYs()[0] + 12))) + 14;
+      line.forEach((n, j) => {
+        const step = base + j, { name } = written(k, step);
+        const label = out[step].label = svgEl('text', { class: 'label', x: n.getAbsoluteX() + 6, y }, svg);
+        label.textContent = tuning({ letter: name[0], midi: midiAt(k, step) }, keyOf(k), (LOW + k) % 12);
+      });
+      bottom = Math.max(bottom, y + 5);
+    }
   }
   // Trim the picture to what was drawn.
   svg.setAttribute('viewBox', `0 ${top} ${W} ${bottom - top}`);
@@ -120,6 +130,7 @@ function render() {
   noteEls = draw($('cur'), shown, true);
   $('name').textContent = title(shown);
   $('range').textContent = `${pretty(written(shown, 0).name)} to ${pretty(written(shown, 8).name)}`;
+  $('hint').hidden = !reference(); $('hint').textContent = tuningHint(keyOf(shown));
   $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + `, ${cycle().says}`);
   const up = nextScale(shown), moving = $('climb').value !== '0' && $('ahead').checked;
   $('nextwrap').hidden = !moving;
@@ -143,6 +154,7 @@ function render() {
 function light(i) {
   const old = noteEls[lit], n = noteEls[i];
   lit = i;
+  old?.label?.classList.remove('on'); n?.label?.classList.add('on');
   moveHighlight(old?.el, n?.el, glow, n && { x: n.x - 7, y: n.y, height: n.h });
 }
 
@@ -159,7 +171,7 @@ function note(midi, t, tongued) {
   voice = v;
 }
 // Which pitch to sound for a written note.
-const sounding = (scale, step) => $('tone').value === 'root' ? LOW + scale : heard(midiAt(scale, step));
+const sounding = (scale, step) => reference() ? LOW + scale : heard(midiAt(scale, step));
 
 // ---- Transport ----
 let step, rep;
@@ -169,7 +181,7 @@ const tr = createTransport({
   step() {
     const t = tr.nextT;
     tick(t, step % 4 === 0);
-    if (step >= 0) note(sounding(scale, step), t, cycle().slurs.length > 1 && cycle().slurs.includes(step) && $('tone').value !== 'root');
+    if (step >= 0) note(sounding(scale, step), t, cycle().slurs.length > 1 && cycle().slurs.includes(step) && !reference());
     tr.queue.push({ t, scale, step });
     tr.nextT += 60 / num('bpm');
     if (++step === 16) {
@@ -202,7 +214,7 @@ $('octs').addEventListener('click', e => { const b = e.target.closest('button');
 bindControls(FIELDS, f => {
   soundChanged(f);
   if (f === 'climb') { rep = 0; render(); }
-  if (f === 'clef' || f === 'acc' || f === 'ahead') render();
+  if (f === 'clef' || f === 'acc' || f === 'ahead' || f === 'tone') render();
   if (f === 'type' || f === 'cycle') { $('msg').textContent = ''; pick(Math.min(shown, lastScale())); }
   if (f === 'top') {
     $('msg').textContent = '';
