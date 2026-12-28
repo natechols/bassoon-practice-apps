@@ -1,6 +1,6 @@
 # bassoon-practice-apps
 
-Interactive practice applets for bassoon.
+Interactive practice applets for bassoon, with adjustable accompaniment.
 
 - `scales/`: one-octave scales in every key, climbing by semitone
 - `herzberg/`: Norman Herzberg's full-range scale patterns in eight articulations
@@ -9,7 +9,7 @@ Interactive practice applets for bassoon.
 
 Each shows the notes on screen, plays them and highlights the current one.
 
-Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples and fonts as noted below.
+Written by Claude Opus 5.6, but I take sole responsibility for any errors or omissions.  This work is in the public domain except for the sound samples and fonts as noted below.
 
 ## Run it
 
