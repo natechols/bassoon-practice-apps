@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Bassoon practice apps</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common/style.css">
 <style>
 main{flex:none;padding-block:20px 28px}
@@ -11,11 +10,11 @@ h2{font-size:clamp(34px,6vw,52px)}
 #music .num{display:none}
 .panel{flex:1;display:flex;flex-direction:column;gap:32px;padding-block:28px max(20px,env(safe-area-inset-bottom))}
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-nav a{display:block;padding:16px 20px 20px;border-radius:8px;background:#ffffff1a;color:#d3ddee;text-decoration:none}
-nav a:hover{background:#ffffff33}
-nav b{display:block;margin-bottom:4px;color:#fff;font-size:21px;line-height:1.2;font-weight:800}
-footer{margin-top:auto;color:#d3ddee;font-size:15px;line-height:1.5}
-footer div{border-top:var(--rule);padding-top:14px}
+nav a{display:block;padding:14px 20px 18px;border:1px solid var(--seam);border-radius:4px;background:linear-gradient(#374054,#2f3748);box-shadow:inset 0 1px #ffffff2e,0 2px var(--seam);color:var(--print);text-decoration:none}
+nav a:hover{background:linear-gradient(#465064,#394256)}
+nav b{display:block;margin-bottom:4px;color:#fff;font-size:23px;line-height:1.2;font-weight:400}
+footer{margin-top:auto;color:var(--print);font-size:16px;line-height:1.5}
+footer div{border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine);padding-top:14px}
 footer p{margin:0 0 6px;max-width:100ch}
 footer a{color:#fff}
 @media(max-width:860px){nav{grid-template-columns:minmax(0,1fr);gap:10px}}
@@ -31,10 +30,10 @@ footer a{color:#fff}
 <a href="mozart/"><b>Mozart concerto play-along</b>The exposition of the first movement of K. 191, bars 1 to 97, with an orchestra to play with.</a>
 </nav>
 <footer class="in"><div>
-<p><b>License:</b> these apps are in the public domain, except for the bassoon samples, which are licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+<p><b>License:</b> these apps are in the public domain, except for the bassoon samples, which are licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, and the fonts, under the <a href="https://openfontlicense.org">SIL Open Font License</a>.</p>
 <p><b>Sound:</b> samples adapted from the Musyng Kite soundfont, as packaged in <a href="https://github.com/gleitz/midi-js-soundfonts">midi-js-soundfonts</a>: trimmed, retuned, levelled and smoothed to a straight tone. Orchestra from <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios, in the public domain (CC0).</p>
 <p><b>Music:</b> scale patterns and tuning chart from the <a href="https://www.mousernet.net/USCbassoonstudio/Exercises_and_Handouts_files/Herzberg%20Daily%20Routine.pdf">Herzberg Daily Routine</a> (PDF). Milde’s studies from the Hofmeister edition, <a href="https://imslp.org/wiki/Studien_%C3%BCber_Tonleiter-_und_Akkordzerlegungen_f%C3%BCr_Fagott,_Op.24_(Milde,_Ludwig)">on IMSLP</a>. Mozart’s concerto from the <a href="https://www.mutopiaproject.org">Mutopia Project</a>, after Breitkopf &amp; Härtel.</p>
-<p><b>Notation and type:</b> <a href="https://www.vexflow.com">VexFlow</a>, with the <a href="https://github.com/steinbergmedia/bravura">Bravura</a> music font, <a href="https://www.verovio.org">Verovio</a> for the full score, and <a href="https://fonts.google.com/specimen/Alegreya+Sans">Alegreya Sans</a> from Google Fonts.</p>
+<p><b>Notation and type:</b> <a href="https://www.vexflow.com">VexFlow</a>, with the <a href="https://github.com/steinbergmedia/bravura">Bravura</a> music font, <a href="https://www.verovio.org">Verovio</a> for the full score, <a href="https://github.com/keshikan/DSEG">DSEG</a> and <a href="https://fonts.google.com/specimen/Handjet">Handjet</a> for the displays, and <a href="https://fonts.google.com/specimen/Tinos">Tinos</a> where there is no Times New Roman.</p>
 <p>I take sole blame for any errors or omissions.</p>
 </div></footer>
 </div>

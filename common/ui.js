@@ -33,6 +33,10 @@ export function bindControls(fields, changed) {
     changed(el.id);
   });
   for (const f of fields) $(f).addEventListener('input', () => changed(f));
+  for (const r of document.querySelectorAll('[type=range]')) { // light the slider up to its place
+    const light = () => r.style.setProperty('--v', (r.value - r.min) / (r.max - r.min));
+    light(); r.addEventListener('input', light);
+  }
   for (const f of new Set([...steppers].map(b => b.dataset.f))) $(f).addEventListener('change', () => { // clamp when typing is done
     const el = $(f), v = parseFloat(el.value);
     el.value = isNaN(v) ? num(f) : Math.min(el.max, Math.max(el.min, v));

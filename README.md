@@ -9,7 +9,7 @@ Interactive practice applets for bassoon.
 
 Each shows the notes on screen, plays them and highlights the current one.
 
-Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples as noted below.
+Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples and fonts as noted below.
 
 ## Run it
 
@@ -20,7 +20,7 @@ There is no build step. Serve the folder and open it in a browser:
 Then go to <http://localhost:8000>, which links to each app. Opening a page directly from disk
 won't work, because browsers block a page on disk from loading scripts and sound files. The pages
 also need an internet connection to load [VexFlow](https://www.vexflow.com) 5.0.0, which draws the
-notation, and a web font.
+notation.
 
 ## Scale practice
 
@@ -97,6 +97,7 @@ the full score, and isn't played.
   In `mozart/`, `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
+  - `fonts/`: the display fonts, and a stand-in for Times New Roman
   - `theory.js`: notes, keys, scales and the tuning chart
   - `ui.js`: remembered settings and controls
   - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
@@ -126,3 +127,11 @@ up from G5.
 The files in `orchestra/` are adapted from
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, which is
 in the public domain (CC0). They have been trimmed, tuned and levelled.
+
+## Font credits
+
+Text is set in Times New Roman where the device has it, and otherwise in
+[Tinos](https://fonts.google.com/specimen/Tinos), which has the same widths. The numbers on the
+control panel are in [DSEG](https://github.com/keshikan/DSEG) and the menus in
+[Handjet](https://github.com/rosettatype/Handjet). All three are under the SIL Open Font License;
+the licenses are beside the fonts in `common/fonts/`.
