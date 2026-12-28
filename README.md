@@ -50,8 +50,8 @@ choose.
   reference pitch.
 - With the reference pitch, the number under each note is how many cents to raise or lower it from
   equal temperament to be in tune with that pitch, for example −14 for a major third.
-- Major, minor and modal scales; each loop once, twice or 4 times; one pattern, all eight, or on
-  round the circle of fifths.
+- Major, melodic minor and harmonic minor; each loop once, twice or 4 times; one pattern, all
+  eight, or on round the circle of fifths.
 
 The patterns and the tuning chart come from the "Herzberg Daily Routine" handout. It gives C and
 B major in full, and the other keys are worked out by the same rule.
@@ -83,8 +83,9 @@ programs such as MuseScore.
 - Starts at 116 quarter notes a minute and A=440; both can be changed.
 
 The notes are those of `exposition.xml`, MusicXML converted from the Mutopia Project's edition
-(2006/02/25-686, after Breitkopf & Härtel), with the third note of bar 83 in the violins corrected
-from E natural to E flat. A single small note is played on the beat at its written length, up to
+(2006/02/25-686, after Breitkopf & Härtel), with two corrections in the violins: the grace note of
+bar 39 is an eighth, like the bassoon's, not a sixteenth, and the third note of bar 83 is E flat, not
+E natural. A single small note is played on the beat at its written length, up to
 half of the note it leads to. Trills start on the upper note. The ossia in bar 70 is shown only in
 the full score, and isn't played.
 
