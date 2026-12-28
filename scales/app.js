@@ -1,4 +1,4 @@
-import { LETTERS, NATURAL, SIGNATURES, SIGNS, TYPES, pretty, alterIn, keyOf as keyFor, noteName, tuning, tuningHint } from '../common/theory.js';
+import { LETTERS, NATURAL, SIGNATURES, SIGNS, TYPES, ARTICULATIONS, pretty, alterIn, keyOf as keyFor, noteName, tuning, tuningHint } from '../common/theory.js';
 import { $, num, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
 import { ctx, startVoice, endVoice, silence, tick, heard, loadSamples, soundChanged } from '../common/sound.js';
 import { createTransport } from '../common/transport.js';
@@ -8,13 +8,32 @@ import { VF, svgEl, newPicture, slurArc, moveHighlight } from '../common/engrave
 // Scales start on each semitone from low B-flat (MIDI 34), numbered from 0.
 // The last one is the scale whose top note reaches the chosen highest note.
 const LOW = 34, HIGHEST = 77;                              // low B-flat, high F
-// The two ways to fill 16 beats, as scale steps above the tonic, and the beats where a slur starts.
+// The two ways to fill 16 beats, as scale steps above the tonic. Each run of beats is tongued at
+// its start, so the octave pattern always tongues the top note when it comes again.
 const CYCLES = {
-  ninth:  { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1], slurs: [0], says: 'up to the ninth and back down to the second' },
-  octave: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0], slurs: [0, 8], says: 'up to the octave, then from the octave back down' },
+  ninth:  { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1], runs: [[0, 16]], says: 'up to the ninth and back down to the second' },
+  octave: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0], runs: [[0, 8], [8, 16]], says: 'up to the octave, then from the octave back down' },
 };
 const type = () => TYPES[$('type').value];
 const cycle = () => CYCLES[$('cycle').value];
+// The articulations that divide 8 beats evenly, in groups of 2, 4 or 8.
+const CHOICES = [...ARTICULATIONS.filter(a => 8 % a.group.length === 0),
+  { id: 'slur8', name: 'Slur 8', group: ['(', '', '', '', '', '', '', ')'] }];
+// How the 16 beats are articulated: the slurs, as [first beat, beat after the last], the staccato
+// beats, and the beats that are tongued.
+function phrasing() {
+  const { runs } = cycle(), a = CHOICES.find(a => a.id === $('artic').value);
+  // Slurred throughout: one run flows into the next scale without a break.
+  if (!a) return { slurs: runs, short: new Set(), tongued: new Set(runs.length > 1 ? runs.map(r => r[0]) : []) };
+  const slurs = [], short = new Set();
+  for (let at = 0, open; at < 16; at++) {
+    const mark = a.group[at % a.group.length];
+    if (mark === "'") short.add(at);
+    if (mark === '(') open = at;
+    if (mark === ')') slurs.push([open, at + 1]);
+  }
+  return { slurs, short, tongued: new Set([...short, ...slurs.map(s => s[0])]) };
+}
 const span = () => 12 + (cycle() === CYCLES.ninth ? type().up[1] : 0); // semitones from the tonic to the top note
 const keyOf = n => keyFor((LOW + n) % 12, type());
 function midiAt(scale, step) {
@@ -40,12 +59,14 @@ const clefOf = n => $('clef').value === 'auto' && LOW + n + span() > 67 ? 'tenor
 $('top').innerHTML = Array.from({ length: HIGHEST - 47 }, (_, i) => 48 + i).map(m =>
   `<option value="${m}">${noteName(m)}${{ 60: ', middle C', 72: ', C above middle C', 77: ', high F' }[m] || ''}</option>`).join('');
 $('top').value = 72;
+$('artic').innerHTML = '<option value="slurred">All slurred</option>' + CHOICES.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
 const reference = () => $('tone').value === 'root';           // the tonic is held as a reference pitch
 // ---- Settings, remembered in this browser ----
-const FIELDS = ['type', 'cycle', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'ahead', 'vol', 'click', 'count'];
+const FIELDS = ['type', 'cycle', 'artic', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'ahead', 'vol', 'click', 'count'];
 const { saved, save: store } = settings('bassoon-scales', FIELDS);
 if (!TYPES[$('type').value]) $('type').value = 'major';
 if (!CYCLES[$('cycle').value]) $('cycle').value = 'ninth';
+if (!$('artic').value) $('artic').value = 'slurred';
 let scale = Number.isInteger(saved.scale) && saved.scale >= 0 ? Math.min(saved.scale, lastScale()) : 0;
 const save = () => store({ scale });
 
@@ -58,6 +79,14 @@ function slur(svg, notes, ceiling, openStart, openEnd) {
   if (openEnd) tips.push([openEnd, tips[tips.length - 1][1] - 5]);
   return slurArc(svg, tips, { reach: 40, pull: 4, h: 18, limit: 120, slack: 1, thick: 3 }) - 6;
 }
+// A slur over a group, which never runs past the end of a row, as close to the notes as it can sit: below them when every stem goes up.
+// Returns how far up and down the page it reaches.
+function groupSlur(svg, notes) {
+  const up = n => n.getStemDirection() > 0, dir = notes.every(up) ? -1 : 1;
+  const tips = notes.map(n => [n.getAbsoluteX() + 6, dir * (dir < 0 ? n.getYs()[0] + 11 : up(n) ? n.getStemExtents().topY - 5 : n.getYs()[0] - 11)]);
+  const edge = dir * (slurArc(svg, tips, { dir, reach: 40, pull: 3.5, h: 11, limit: 120, slack: 1.5, thick: 2.6 }) - 4);
+  return dir > 0 ? { top: edge, bottom: 0 } : { top: 999, bottom: edge };
+}
 function draw(box, k, main) {
   box.textContent = '';
   const w = box.clientWidth;
@@ -68,7 +97,8 @@ function draw(box, k, main) {
   // Staff steps from the top line up to the highest note: leave that much more room above the staff.
   const [l, o] = written(k, 8).key.split('/');
   const above = LETTERS.indexOf(l.toUpperCase()) + 7 * o - (clef === 'bass' ? 26 : 30);
-  const lift = Math.max(0, above * 5 + 4), H = 128 + lift + (reference() ? 18 : 0);
+  const { slurs, short } = phrasing(), grouped = $('artic').value !== 'slurred';
+  const lift = Math.max(0, above * 5 + 4), H = 128 + lift + (reference() ? 18 : 0) + (grouped ? 14 : 0);
   const { svg, c } = newPicture(box, W, H * rows);
   const out = [];
   let top = 999, bottom = 0;
@@ -87,27 +117,29 @@ function draw(box, k, main) {
       notes.forEach((n, j) => {
         const { sign } = written(k, b * 4 + j, explicit);
         if (sign) n.addModifier(new VF.Accidental(sign), 0);
+        if (short.has(b * 4 + j)) n.addModifier(new VF.Articulation('a.').setPosition(n.getStemDirection() > 0 ? 4 : 3), 0);
       });
       VF.Formatter.FormatAndDraw(c, st, notes);
       line.push(...notes);
     }
     // Slurs, split where the row breaks: a slur that carries on runs open past the row's end.
-    const base = row * perRow * 4, starts = cycle().slurs;
-    const cuts = [...new Set([base, ...starts.filter(b => b >= base && b < base + line.length)])];
-    const crests = cuts.map((from, i) => {
-      const to = cuts[i + 1] ?? base + line.length;
-      return slur(svg, line.slice(from - base, to - base), row * H + lift + 25,
-        !starts.includes(from), to < 16 && !starts.includes(to) && W - 4);
-    });
+    const base = row * perRow * 4, end = base + line.length;
+    const crests = [], dips = [];
+    for (const [from, to] of slurs) {
+      if (from >= end || to <= base) continue;
+      const part = line.slice(Math.max(from, base) - base, to - base);
+      if (!grouped) crests.push(slur(svg, part, row * H + lift + 25, from < base, to > end && W - 4));
+      else { const s = groupSlur(svg, part); crests.push(s.top); dips.push(s.bottom); }
+    }
     const roof = row * H + lift + 24, floor = roof + 60; // just outside the staff
     top = Math.min(top, ...crests, roof - 4);
     for (const n of line) {
       const y = n.getYs()[0], y1 = Math.min(roof, y - 12), y2 = Math.max(floor, y + 12);
       out.push({ el: n.getSVGElement(), x: n.getAbsoluteX(), y: y1, h: y2 - y1 });
-      bottom = Math.max(bottom, y2 + 6);
+      bottom = Math.max(bottom, y2 + 6, ...dips);
     }
     if (reference()) {
-      const y = Math.max(...line.map(n => Math.max(floor, n.getYs()[0] + 12))) + 14;
+      const y = Math.max(...dips, ...line.map(n => Math.max(floor, n.getYs()[0] + 12))) + 14;
       line.forEach((n, j) => {
         const step = base + j, { name } = written(k, step);
         const label = out[step].label = svgEl('text', { class: 'label', x: n.getAbsoluteX() + 6, y }, svg);
@@ -131,7 +163,7 @@ function render() {
   $('name').textContent = title(shown);
   $('range').textContent = `${pretty(written(shown, 0).name)} to ${pretty(written(shown, 8).name)}`;
   $('hint').hidden = !reference(); $('hint').textContent = tuningHint(keyOf(shown));
-  $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + `, ${cycle().says}`);
+  $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + `, ${cycle().says}, ${$('artic').selectedOptions[0].text.toLowerCase()}`);
   const up = nextScale(shown), moving = $('climb').value !== '0' && $('ahead').checked;
   $('nextwrap').hidden = !moving;
   if (moving) {
@@ -159,16 +191,16 @@ function light(i) {
 }
 
 // ---- Sound ----
-// Each note crossfades into the next, starting inside the sample's sustain,
-// so there is no fresh attack between notes: one continuous slur.
+// Slurred notes crossfade, each starting inside the sample's sustain, so there is no fresh attack
+// between them. A tongued note leaves a short gap before it, and a staccato one stops halfway.
 const XF = 0.045;
 let voice = null;
-// A tongued note leaves a short gap before it instead, as at the start of a slur.
-function note(midi, t, tongued) {
+function note(midi, t, tongued, short) {
   if (voice?.midi === midi && !tongued) return; // the root is already sounding: hold it
   const rise = tongued ? .025 : XF, at = t - rise / 2, v = startVoice(midi, at, rise);
   if (voice) tongued ? endVoice(voice, at - .05, .035) : endVoice(voice, at, XF);
   voice = v;
+  if (short) { endVoice(v, t + Math.max(.07, 30 / num('bpm')) - .03, .03); voice = null; }
 }
 // Which pitch to sound for a written note.
 const sounding = (scale, step) => reference() ? LOW + scale : heard(midiAt(scale, step));
@@ -181,7 +213,10 @@ const tr = createTransport({
   step() {
     const t = tr.nextT;
     tick(t, step % 4 === 0);
-    if (step >= 0) note(sounding(scale, step), t, cycle().slurs.length > 1 && cycle().slurs.includes(step) && !reference());
+    if (step >= 0) {
+      const { tongued, short } = phrasing(), on = beats => beats.has(step) && !reference(); // a reference pitch is held
+      note(sounding(scale, step), t, on(tongued), on(short));
+    }
     tr.queue.push({ t, scale, step });
     tr.nextT += 60 / num('bpm');
     if (++step === 16) {
@@ -214,7 +249,7 @@ $('octs').addEventListener('click', e => { const b = e.target.closest('button');
 bindControls(FIELDS, f => {
   soundChanged(f);
   if (f === 'climb') { rep = 0; render(); }
-  if (f === 'clef' || f === 'acc' || f === 'ahead' || f === 'tone') render();
+  if (f === 'artic' || f === 'clef' || f === 'acc' || f === 'ahead' || f === 'tone') render();
   if (f === 'type' || f === 'cycle') { $('msg').textContent = ''; pick(Math.min(shown, lastScale())); }
   if (f === 'top') {
     $('msg').textContent = '';
