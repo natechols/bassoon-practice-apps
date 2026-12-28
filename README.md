@@ -97,7 +97,7 @@ the full score, and isn't played.
   In `mozart/`, `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
-  - `fonts/`: the display fonts, and a stand-in for Times New Roman
+  - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
   - `theory.js`: notes, keys, scales and the tuning chart
   - `ui.js`: remembered settings and controls
   - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
@@ -132,6 +132,5 @@ in the public domain (CC0). They have been trimmed, tuned and levelled.
 
 Text is set in Times New Roman where the device has it, and otherwise in
 [Tinos](https://fonts.google.com/specimen/Tinos), which has the same widths. The numbers on the
-control panel are in [DSEG](https://github.com/keshikan/DSEG) and the menus in
-[Handjet](https://github.com/rosettatype/Handjet). All three are under the SIL Open Font License;
-the licenses are beside the fonts in `common/fonts/`.
+control panel are in [DSEG](https://github.com/keshikan/DSEG). Both are under the SIL Open Font
+License; the licenses are beside the fonts in `common/fonts/`.
