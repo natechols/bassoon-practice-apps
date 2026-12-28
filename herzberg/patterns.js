@@ -2,21 +2,12 @@
 // eight articulations. Each articulation starts one step higher than the last. The loop runs up
 // to a top note, down to a bottom note and back up to the start without repeating either, and the
 // top note is chosen so that the starting note comes back on the beat.
-import { LETTERS, NATURAL, TYPES, keyOf } from '../common/theory.js';
+import { LETTERS, NATURAL, TYPES, ARTICULATIONS, keyOf } from '../common/theory.js';
 
 export const LOWEST = 34;                                  // low B-flat
-// group: the marks on each note of a beat, in the format of ../common/score.js.
-// bottom: the lowest note of the loop, in steps above the lowest note of the scale.
-export const PATTERNS = [
-  { name: 'All staccato',      bottom: 0, group: ["'", "'", "'", "'"] },
-  { name: 'Slur 3, tongue 1',  bottom: 1, group: ['(', '', ')', "'"] },
-  { name: 'Slur 2, tongue 2',  bottom: 0, group: ['(', ')', "'", "'"] },
-  { name: 'Slur 4',            bottom: 1, group: ['(', '', '', ')'] },
-  { name: 'Tongue 1, slur 2',  bottom: 1, group: ["'", '(', ')'] },
-  { name: 'Slur 2, tongue 1',  bottom: 2, group: ['(', ')', "'"] },
-  { name: 'Slur 3',            bottom: 0, group: ['(', '', ')'] },
-  { name: 'Slur 2',            bottom: 0, group: ['(', ')'] },
-];
+// The eight patterns: each articulation, with the lowest note of its loop in steps above the lowest note of the scale.
+const BOTTOMS = [0, 1, 0, 1, 1, 2, 0, 0];
+export const PATTERNS = ARTICULATIONS.map((a, i) => ({ ...a, bottom: BOTTOMS[i] }));
 const VALUE = { 4: '16', 3: '8', 2: '8' };                 // the note value for each size of group
 
 // Steps are counted from the tonic in the octave from low C, so they can be negative.

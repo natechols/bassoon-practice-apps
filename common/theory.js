@@ -40,3 +40,16 @@ export function tuning(note, key, pc) {
   return c > 0 ? '+' + c : c < 0 ? '−' + -c : '0';
 }
 export const tuningHint = key => `The numbers are cents to raise (+) or lower (−) each note from equal temperament, so that it is in tune with the ${pretty(key.name)} you hear.`;
+
+// Ways to articulate a run of notes. group holds the marks for each note of a repeating group:
+// ( and ) start and end a slur, and ' is a tongued, staccato note.
+export const ARTICULATIONS = [
+  { id: 'staccato',      name: 'All staccato',     group: ["'", "'", "'", "'"] },
+  { id: 'slur3-tongue1', name: 'Slur 3, tongue 1', group: ['(', '', ')', "'"] },
+  { id: 'slur2-tongue2', name: 'Slur 2, tongue 2', group: ['(', ')', "'", "'"] },
+  { id: 'slur4',         name: 'Slur 4',           group: ['(', '', '', ')'] },
+  { id: 'tongue1-slur2', name: 'Tongue 1, slur 2', group: ["'", '(', ')'] },
+  { id: 'slur2-tongue1', name: 'Slur 2, tongue 1', group: ['(', ')', "'"] },
+  { id: 'slur3',         name: 'Slur 3',           group: ['(', '', ')'] },
+  { id: 'slur2',         name: 'Slur 2',           group: ['(', ')'] },
+];

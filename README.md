@@ -24,10 +24,13 @@ notation.
 
 ## Scale practice
 
-Plays each scale slurred, in 16 beats, so that scales run on in steady time.
+Plays each scale in 16 beats, so that scales run on in steady time.
 
-- Two patterns: up to the ninth and back down to the second in one long slur (1–9–1), or up
-  to the octave and back from it in two slurs (1–8, 8–1).
+- Two patterns: up to the ninth and back down to the second (1–9–1), or up to the octave and
+  back from it (1–8, 8–1), where the top note is always tongued again.
+- All slurred, or any of the eight Herzberg articulations. Every note is still a beat long. A group
+  of three doesn't divide the beats evenly, so it starts afresh with each scale, and at the top of
+  1–8, 8–1.
 - Scales start on low B♭ and climb by semitone until the top note reaches the highest note you
   choose, from C3 to high F. They can also repeat, or stay on one scale.
 - Major, melodic and harmonic minor, Dorian, Phrygian, Lydian, Mixolydian, Aeolian and Locrian.
@@ -99,7 +102,7 @@ the full score, and isn't played.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
-  - `theory.js`: notes, keys, scales and the tuning chart
+  - `theory.js`: notes, keys, scales, articulations and the tuning chart
   - `ui.js`: remembered settings and controls
   - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
   - `engrave.js`: helpers for drawing music with VexFlow

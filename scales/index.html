@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bassoon scale practice</title>
-<meta name="claude:search" content="A practice tool for bassoon players. It plays slurred, straight-tone major, minor and modal scales from low B-flat, up to the octave or ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, a preview of the next scale, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a dark control panel and blue LED displays.">
+<meta name="claude:search" content="A practice tool for bassoon players. It plays straight-tone major, minor and modal scales, all slurred or in eight articulations, from low B-flat, up to the octave or ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, the articulation, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, a preview of the next scale, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a dark control panel and blue LED displays.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../common/style.css">
 <link rel="modulepreload" href="../common/theory.js">
@@ -25,12 +25,12 @@ h2{font-size:clamp(34px,6vw,52px);flex-basis:100%}
 .pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 48px;border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine)}.pair .group{border:0;box-shadow:none}
 h3{font:700 16px/1.2 var(--label);margin:0 0 8px}
 .f4,.f3,.f2{display:grid;gap:12px 20px;align-items:end}
-.f4{grid-template-columns:repeat(4,minmax(0,1fr))}.f3{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr);gap:4px}
+.f4{grid-template-columns:repeat(4,minmax(0,1fr))}.f5{grid-template-columns:repeat(5,minmax(0,1fr))}.f3{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr);gap:4px}
 div.num{grid-template-columns:44px 76px 44px}
 #keys,#octs{display:grid;gap:6px}#keys{grid-template-columns:repeat(12,minmax(0,1fr));margin:14px 0 6px}#octs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #range{color:var(--soft);margin-bottom:10px}
 small{border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine)}
-@media(max-width:860px){.go{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}#play,.go .chk{grid-column:1/-1}#nextwrap .staff{max-width:max(70%,340px)}.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{display:block;border:0;box-shadow:none}.pair .group{border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine)}#keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:860px){.go{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}#play,.go .chk{grid-column:1/-1}#nextwrap .staff{max-width:max(70%,340px)}.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.f5>:last-child{grid-column:1/-1}.pair{display:block;border:0;box-shadow:none}.pair .group{border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine)}#keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:520px){.f4,.f3{grid-template-columns:minmax(0,1fr)}div.num{grid-template-columns:44px minmax(0,1fr) 44px}}
 </style></head><body>
 <main>
@@ -48,9 +48,10 @@ small{border-top:1px solid var(--seam);box-shadow:inset 0 1px var(--shine)}
 <label class="chk"><input id="count" type="checkbox" checked>Four-beat count-in</label>
 </div>
 <section class="group"><h3>Scale</h3>
-<div class="f4">
+<div class="f4 f5">
 <div><label for="type">Type</label><select id="type"><option value="major">Major</option><option value="melodic">Melodic minor</option><option value="harmonic">Harmonic minor</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="aeolian">Aeolian (natural minor)</option><option value="locrian">Locrian</option></select></div>
-<div><label for="cycle">Pattern</label><select id="cycle"><option value="ninth">1–9–1, one long slur</option><option value="octave">1–8, 8–1, two slurs</option></select></div>
+<div><label for="cycle">Pattern</label><select id="cycle"><option value="ninth">1–9–1</option><option value="octave">1–8, 8–1</option></select></div>
+<div><label for="artic">Articulation</label><select id="artic"></select></div>
 <div><label for="climb">After each scale</label><select id="climb"><option value="1">Move up a semitone</option><option value="2">Play twice, then move up</option><option value="4">Play 4 times, then move up</option><option value="0">Stay on this scale</option></select></div>
 <div><label for="top">Highest note</label><select id="top"></select></div>
 </div>
