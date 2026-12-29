@@ -17,6 +17,7 @@
 <link rel="modulepreload" href="../common/orchestra.js">
 <link rel="modulepreload" href="../common/fullscore.js">
 <style>
+#note{margin:10px 0 0}#note:empty{display:none}
 .shown{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:14px}.shown label{color:var(--soft)}
 .go{column-gap:22px;grid-template-columns:minmax(110px,140px) auto minmax(0,200px) auto auto minmax(0,1fr)}
 .bars{display:grid;grid-template-columns:56px auto 56px auto auto;gap:8px;align-items:center;margin-top:4px}
@@ -37,6 +38,7 @@
 <div class="shown"><div><label for="movement">Movement</label><select id="movement"></select></div>
 <div><label for="show">Show</label><select id="show"><option value="solo">Bassoon part</option><option value="full">Orchestra and bassoon</option><option value="orchestra">Orchestra alone</option></select></div></div>
 <span id="about"></span></header>
+<p id="note"></p>
 <p id="msg" role="status"></p>
 <div id="music">
 <div id="part" class="staff score" role="img" aria-label="The bassoon part, shown as sheet music"></div>
