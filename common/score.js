@@ -65,7 +65,8 @@ function signs(bar, sig, explicit) {
 //     The page changes these and then calls render, or shade when only the choice has moved.
 //   bassOnly(), explicit(): whether to keep to bass clef, and to print accidentals without a key signature
 //   label(note): optional text to print under a note, such as a tuning adjustment
-export function createScore(box, view, { bassOnly, explicit, label = () => '' }) {
+//   marks: true to print each note's marks under it, dynamics and words given as { text, loud }
+export function createScore(box, view, { bassOnly, explicit, label = () => '', marks: marked }) {
 let drawn = [];                       // for each note: { el, x, row }
 let rowBoxes = [], barBoxes = [], veil, here, glow, lit = -1;
 const shownClef = n => bassOnly() ? 'bass' : n.clef;
@@ -73,24 +74,31 @@ const shownClef = n => bassOnly() ? 'bass' : n.clef;
 function makeBar(bar, sig, clefAt) {
   let clef = clefAt;
   const marks = signs(bar, sig, explicit()), notes = [], tickables = [], groups = [], tuplets = [];
-  let beam = null, trip = null;
+  const beam = {};
+  let trip = null;
   bar.notes.forEach((n, i) => {
     const c = shownClef(n);
     if (c !== clef) { clef = c; if (i) tickables.push(new VF.ClefNote(c, 'small')); }
     const opts = { clef, keys: [n.rest ? (clef === 'bass' ? (n.value === 1 ? 'f/3' : 'd/3') : (n.value === 1 ? 'c/4' : 'a/3')) : n.letter.toLowerCase() + '/' + n.octave],
       duration: { 1: 'w', 2: 'h', 4: 'q' }[n.value] || String(n.value) };
     if (n.rest) { opts.duration += 'r'; opts.alignCenter = bar.notes.length === 1; } else opts.autoStem = true;
-    if (n.dot) opts.dots = 1;
-    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: String(n.drawn || 16) }) : new VF.StaveNote(opts);
-    if (n.dot) VF.Dot.buildAndAttach([v], { all: true });
+    const dots = +n.dot || 0;
+    if (dots) opts.dots = dots;
+    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: String(n.drawn || 16), slash: n.slash }) : new VF.StaveNote(opts);
+    for (let k = 0; k < dots; k++) VF.Dot.buildAndAttach([v], { all: true });
     if (marks[i]) v.addModifier(new VF.Accidental(marks[i]), 0);
     v.data = n; notes.push(v);
     // The grace notes all end a trill, so they stand as small notes of their own.
     tickables.push(v);
-    if (n.beam === 1) beam = [];
-    beam?.push(v);
-    if (n.beam === 2 && beam) { groups.push(beam); beam = null; }
-    if (n.triplet) {
+    // A small note can stand in the middle of a beam without being part of it.
+    const k = n.grace ? 'small' : 'main';
+    if (n.beam === 1) beam[k] = [];
+    beam[k]?.push(v);
+    if (n.beam === 2 && beam[k]) { groups.push(beam[k]); beam[k] = null; }
+    if (n.tuplet) {
+      (trip ??= []).push(v);
+      if (n.tupletEnd) { tuplets.push(trip); trip = null; }
+    } else if (n.triplet) {
       (trip ??= []).push(v);
       const sum = trip.reduce((s, x) => s + x.data.len, 0);
       if (Math.abs(sum - Math.round(sum)) < 1e-6) { tuplets.push(trip); trip = null; }
@@ -109,10 +117,18 @@ function makeBar(bar, sig, clefAt) {
       if (n.accent && !n.stem) v.addModifier(new VF.Articulation('a>').setPosition(3), 0);
     }
     if (n.trill) v.addModifier(new VF.Ornament('tr'), 0);
+    if (n.turn) v.addModifier(n.lowered ? new VF.Ornament('turn').setLowerAccidental('n') : new VF.Ornament('turn'), 0);
     if (n.hold) v.addModifier(new VF.Articulation('a@a').setPosition(3), 0);
   }
   // Only the first triplets carry a 3, and those with a quarter note in them.
-  const tups = tuplets.map(t => {
+  const tups = tuplets.map((t, i) => {
+    const count = t[0].data.tuplet;
+    if (count) {
+      // Groups of three carry a 3 only at the start of the bar.
+      const u = new VF.Tuplet(t, { numNotes: count, notesOccupied: { 3: 2, 5: 4, 6: 4, 11: 8 }[count], bracketed: false, ratioed: false });
+      u.show = count !== 3 || !i;
+      return u;
+    }
     const u = new VF.Tuplet(t, { numNotes: 3, notesOccupied: 2, bracketed: !t.every(n => n.data.value === 8 && t.length === 3) });
     u.show = t.length < 3 || t[0].data.at < (view.piece.threes ?? 2);
     return u;
@@ -160,7 +176,9 @@ function render(extra) {
     m.oldSig = i && !explicit() && bars[i - 1].sig !== m.bar.sig ? bars[i - 1].sig : null;
     if (m.oldSig !== null) m.need += 24;
     if (m.bar.repeat) m.need += 16;
-    // Text under the notes needs more room, and so does a bar that ends with a change of clef.
+    // A rest needs room beside a change of clef, and more when it is alone in the bar.
+    if (made[i + 1] && m.bar.notes.at(-1).rest && shownClef(made[i + 1].bar.notes[0]) !== m.clefOut) m.need += m.notes.length > 1 ? 20 : 34;
+    // Text under every note needs more room, and so does a bar that ends with a change of clef.
     if (m.bar.notes.some(n => !n.rest && label(n))) m.need = Math.max(m.need, m.bar.notes.length * 29 + (made[i + 1] && shownClef(made[i + 1].bar.notes[0]) !== m.clefOut ? 58 : 30));
     if (m.bar.again) m.need += 12;
     const r = rows[rows.length - 1];
@@ -212,6 +230,11 @@ function render(extra) {
       x += width;
     });
     y = floor + 34 + Math.max(0, -8 - lo) * 5;
+    if (marked) {
+      const some = drawn.filter(d => d.row === ri && d.n.marks?.length);
+      if (some.length) y += 14;
+      for (const d of some) svgEl('text', { class: 'text', x: d.x - 2, y: y - 14 }, svg).innerHTML = d.n.marks.map(m => m.loud ? `<tspan class="loud">${m.text}</tspan>` : m.text).join(' ');
+    }
     const labels = drawn.filter(d => d.row === ri && !d.n.rest && label(d.n));
     if (labels.length) y += 18;
     for (const d of labels) (d.label = svgEl('text', { class: 'label', x: d.x + 6, y: y - 10 }, svg)).textContent = label(d.n);

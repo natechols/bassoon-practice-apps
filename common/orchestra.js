@@ -1,25 +1,29 @@
 // The sound of the orchestra, and of the bassoon playing with it.
-import { $ } from '../common/ui.js';
-import { ctx, startVoice, endVoice } from '../common/sound.js';
+import { $ } from './ui.js';
+import { ctx, startVoice, endVoice } from './sound.js';
 import { LEAD, SAMPLES } from '../orchestra/samples.js';
 
 // Each section: its samples, how loud, where it sits from left (-1) to right (1), how far below the
 // written notes it plays, and alt, which gives a section of its own sound when two share samples.
 const SECTIONS = {
+  flutes: { from: 'flutes', gain: .42, pan: -.15 },
   oboes: { from: 'oboes', gain: .42, pan: -.1 },
+  bassoons: { from: 'bassoons', gain: .45, pan: .1 },
   horns: { from: 'horns', gain: .5, pan: .25 },
+  trumpets: { from: 'trumpets', gain: .38, pan: .3 },
+  timpani: { from: 'timpani', gain: .8, pan: .1 },
   violins1: { from: 'violins', gain: 1, pan: -.5 },
   violins2: { from: 'violins', gain: .85, pan: -.2, alt: true },
   violas: { from: 'violas', gain: .8, pan: .2 },
   cellos: { from: 'cellos', gain: .85, pan: .45 },
   basses: { from: 'basses', gain: .7, pan: .55, down: 12 },
 };
-const WINDS = ['oboes', 'horns'];
+const WINDS = ['flutes', 'oboes', 'bassoons', 'horns', 'trumpets'];
 const sounds = {};                                         // sounds[instrument]: its samples, ready to play
 let bus, turn = 0;
 
-// What loadSamples needs to fetch.
-export const files = Object.keys(SAMPLES).map(name => ({
+// What loadSamples needs to fetch for the given sections, and for plucked strings if there are any.
+export const files = (sections, pizz) => [...new Set(sections.map(s => SECTIONS[s].from)), ...pizz ? ['pizz'] : []].map(name => ({
   url: new URL(`../orchestra/${name}.mp3`, import.meta.url),
   ready(buffer) {
     sounds[name] = SAMPLES[name].map(([kind, layer, midi, at, len]) => {
@@ -96,6 +100,8 @@ function sound(section, n, midi, t, sec, joined, into) {
     endVoice(v, Math.max(at + rise + .005, end), into ? .04 : .03);
     return;
   }
+  if (section === 'timpani') { strike(n, midi, t, sec); return; }
+  if (n.pizz) { pluck(section, n, midi, t); return; }
   const s = SECTIONS[section], solo = WINDS.includes(s.from), low = midi - (s.down || 0);
   const short = !solo && !joined && !into && (n.stac || sec < .3);
   const b = pick(s, short ? 'short' : 'long', n.level > .65 ? 'f' : 'p', low);
@@ -105,6 +111,19 @@ function sound(section, n, midi, t, sec, joined, into) {
   if (short) { const tail = Math.max(.12, Math.min(.5, sec)); endVoice(v, t + tail, .1); return; }
   const cut = into ? XF / 2 : solo ? .04 : .05, length = n.stac ? sec * .55 : sec;
   endVoice(v, Math.max(at + rise + .005, t + length - cut), into ? XF : solo ? .06 : .12);
+}
+// A drum stroke rings on after the note, but is damped before a long rest.
+function strike(n, midi, t, sec) {
+  const s = SECTIONS.timpani, b = pick(s, 'hit', n.level > .65 ? 'f' : 'p', midi), at = Math.max(ctx.currentTime, t - LEAD);
+  // The quick strokes of a roll overlap, so each is softer.
+  const v = startVoice(midi, at, .005, s.gain * n.level * (sec < .13 ? .5 : 1), { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
+  endVoice(v, t + Math.min(1.6, Math.max(.35, sec)), .3);
+}
+// A plucked note rings for as long as the string does, whatever its written length.
+function pluck(section, n, midi, t) {
+  const s = SECTIONS[section], low = midi - (s.down || 0), b = pick({ from: 'pizz', alt: s.alt }, s.from, 'p', low);
+  const v = startVoice(low, Math.max(ctx.currentTime, t - LEAD), .005, s.gain * n.level * 1.5, { sample: b, head: b.at, shift: 2 ** ((low - b.midi) / 12), out: s.out });
+  endVoice(v, t + .4, .2);
 }
 // The rest of a forte-piano is soft.
 function fadeAway(v, t) {

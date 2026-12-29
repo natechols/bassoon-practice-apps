@@ -12,7 +12,7 @@ h2{font-size:clamp(32px,5.5vw,50px)}
 .staff.score .slur{stroke-width:.7}
 .score .stem{fill:none;stroke:currentColor;stroke-width:1.4}
 .score .num{font:italic 12px var(--serif);fill:var(--soft);stroke:none}
-.score .text{font:italic 14px var(--serif);fill:var(--ink);stroke:none}
+.score .text{font:italic 14px var(--serif);fill:var(--ink);stroke:none}.score .loud{font-weight:700;font-size:16px}
 .score .start{fill:var(--hot);stroke:none}
 
 .panel{position:sticky;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom)}

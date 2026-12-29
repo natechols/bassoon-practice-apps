@@ -105,11 +105,12 @@ export function silence() {
     try { v.src.stop(t + .12); } catch {}
   }
 }
-export function tick(t, strong) {
+// A click. One that counts in is heard whatever the metronome's volume.
+export function tick(t, strong, countIn) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.frequency.value = strong ? 1760 : 1175;
-  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
-  o.connect(g).connect(clickBus); o.start(t); o.stop(t + .06);
+  g.gain.setValueAtTime(countIn ? .35 : .9, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
+  o.connect(g).connect(countIn ? ctx.destination : clickBus); o.start(t); o.stop(t + .06);
 }
 // Which pitch to sound for a written one, following the page's tone control.
 export const heard = m => ({ below: m - 12, above: m + 12 }[$('tone').value] || m);
