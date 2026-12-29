@@ -1,5 +1,5 @@
 // Where each note is in the MP3 files here. Written by tools/make_orchestra.py.
-// Each row: kind (long, short or hit, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
+// Each row: kind (long, short, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
 export const LEAD = 0.05; // how far into each note its attack comes, in seconds
 export const SAMPLES = {
   violins: [
@@ -410,5 +410,45 @@ export const SAMPLES = {
     ["violins", "p", 69, 57.5993, 0.7],
     ["violins", "p", 72, 58.4492, 0.7],
     ["violins", "p", 72, 59.2992, 0.7],
+  ],
+  piano: [
+    ["struck", "f", 25, 0.15, 4.0],
+    ["struck", "f", 29, 4.3, 4.0],
+    ["struck", "f", 33, 8.45, 4.0],
+    ["struck", "f", 37, 12.6, 4.0],
+    ["struck", "f", 41, 16.75, 4.0],
+    ["struck", "f", 45, 20.9, 4.0],
+    ["struck", "f", 49, 25.05, 4.0],
+    ["struck", "f", 53, 29.2, 4.0],
+    ["struck", "f", 57, 33.35, 4.0],
+    ["struck", "f", 61, 37.5, 4.0],
+    ["struck", "f", 65, 41.65, 4.0],
+    ["struck", "f", 69, 45.8, 4.0],
+    ["struck", "f", 73, 49.95, 2.5],
+    ["struck", "f", 77, 52.6, 2.5],
+    ["struck", "f", 81, 55.25, 2.5],
+    ["struck", "f", 85, 57.9, 2.5],
+    ["struck", "f", 89, 60.55, 2.5],
+    ["struck", "f", 93, 63.2, 2.5],
+    ["struck", "f", 97, 65.85, 2.5],
+    ["struck", "p", 25, 68.5, 4.0],
+    ["struck", "p", 29, 72.65, 4.0],
+    ["struck", "p", 33, 76.8, 4.0],
+    ["struck", "p", 37, 80.95, 4.0],
+    ["struck", "p", 41, 85.1, 4.0],
+    ["struck", "p", 45, 89.25, 4.0],
+    ["struck", "p", 49, 93.4, 4.0],
+    ["struck", "p", 53, 97.55, 4.0],
+    ["struck", "p", 57, 101.7, 4.0],
+    ["struck", "p", 61, 105.85, 4.0],
+    ["struck", "p", 65, 110.0, 4.0],
+    ["struck", "p", 69, 114.15, 4.0],
+    ["struck", "p", 73, 118.3, 2.5],
+    ["struck", "p", 77, 120.95, 2.5],
+    ["struck", "p", 81, 123.6, 2.5],
+    ["struck", "p", 85, 126.25, 2.5],
+    ["struck", "p", 89, 128.9, 2.5],
+    ["struck", "p", 93, 131.55, 2.5],
+    ["struck", "p", 97, 134.2, 2.5],
   ],
 };

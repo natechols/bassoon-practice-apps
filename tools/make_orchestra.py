@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the orchestra samples in ../orchestra.
+"""Build the orchestra and piano samples in ../orchestra.
 
 Usage: make_orchestra.py path/to/VSCO-2-CE [instrument ...]
 
@@ -29,7 +29,7 @@ GAP = 0.15             # silence between samples
 LOUD, PEAK = 0.1, 0.16  # level of a held note, and of the attack of a short one
 
 # instrument: [(kind, layer, folder, the parts of the file names after the note, lowest and highest note)]
-# kind is "long" for held notes, "short" for spiccato and "hit" for drums; layer is "p" or "f".
+# kind is "long" for held notes, "short" for spiccato, "hit" for drums and "struck" for the piano; layer is "p" or "f".
 # The plucked notes of all the strings are together, and there kind is the section.
 INSTRUMENTS = {
     "violins": [("long", "p", "Strings/Violin Section/susVib", ["v1"], 55, 86),
@@ -63,6 +63,8 @@ INSTRUMENTS = {
              ("violas", "p", "Strings/Viola Section/pizz", ["v1_rr1", "v1_rr2"], 48, 69),
              ("cellos", "p", "Strings/Cello Section/pizzT", ["v1_RR1", "v1_RR2"], 36, 60),
              ("basses", "p", "Strings/Solo Contrabass/Pizz", ["v1_rr1", "v1_rr2"], 28, 48)],
+    "piano": [("struck", "p", "Keys/Upright Piano", ["dyn2"], 25, 97),
+              ("struck", "f", "Keys/Upright Piano", ["dyn3"], 25, 97)],
 }
 # The five drums as recorded: the frequency of each one's main tone, and the note it is tuned to here.
 DRUMS = {1: (89.7, 41), 2: (122.0, 47), 3: (142.6, 49), 4: (169.0, 52), 5: (191.3, 55)}
@@ -102,6 +104,8 @@ def prepare(job):
     x = load(path)
     if kind == "hit":
         return prepare_drum(x, path, midi)
+    if kind == "struck":
+        return prepare_piano(x, midi)
     level, short = rms(x, 0.02), kind != "long"
     loud = level[:int(0.6 * RATE)].max() if short else np.median(level[len(x) // 5:len(x) // 2])
     attack = int(np.argmax(level > loud * 0.5))
@@ -136,6 +140,19 @@ def prepare_drum(x, path, midi):
     return x
 
 
+def prepare_piano(x, midi):
+    """A piano note, left to die away."""
+    level = rms(x, 0.005)
+    attack = int(np.argmax(level > level.max() * 0.3))
+    x = np.pad(x, (RATE, 0))[attack + RATE - int(LEAD * RATE):][:int(4.1 * RATE)]
+    x = retune(x, tuning(x[int((LEAD + 0.05) * RATE):][:RATE], midi))[:int((4 if midi < 72 else 2.5) * RATE)]
+    x = x / rms(x, 0.15).max() * PEAK
+    fade_in, fade_out = int(0.03 * RATE), int(0.8 * RATE)
+    x[:fade_in] *= np.sin(np.linspace(0, np.pi / 2, fade_in)) ** 2
+    x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out)) ** 2
+    return x
+
+
 def listed():
     """What samples.js says now."""
     text = (OUT / "samples.js").read_text().split("SAMPLES = ")[1].rstrip().rstrip(";")
@@ -160,6 +177,12 @@ def main():
                         if take in takes or (drum == "1" and layer == "f" and take.startswith("v3")):  # drum 1 has no v4
                             found.append((DRUMS[int(drum)][1], kind, layer, path))
                         continue
+                    if kind == "struck":
+                        take, key = re.match(r"Player_(dyn\d)_rr1_(\d+)", path.name).groups()
+                        midi = 21 + 2 * int(key)                   # the files number every other key
+                        if take in takes and low <= midi <= high:
+                            found.append((midi, kind, layer, path))
+                        continue
                     m = re.search(r"_([A-G]#?)(\d)_(.+)\.wav$", path.name)
                     midi = 12 * (int(m[2]) + 2) + PITCH[m[1]]       # these files call middle C C3
                     if m[3] in takes and low <= midi <= high:
@@ -179,7 +202,7 @@ def main():
     lines = [f"  {name}: [\n" + "".join(f"    {json.dumps(r)},\n" for r in rows) + "  ],\n" for name, rows in listing.items()]
     (OUT / "samples.js").write_text(
         "// Where each note is in the MP3 files here. Written by tools/make_orchestra.py.\n"
-        "// Each row: kind (long, short or hit, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
+        "// Each row: kind (long, short, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
         f"export const LEAD = {LEAD}; // how far into each note its attack comes, in seconds\n"
         "export const SAMPLES = {\n" + "".join(lines) + "};\n")
 

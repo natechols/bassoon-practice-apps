@@ -6,6 +6,24 @@ const VALUES = { whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 3
 const EPS = 1e-6;
 const text = (el, path) => el.querySelector(path)?.textContent;
 
+// The order in which bars are played, as a list of jumps { from, to }: at the place from, go on at to.
+// With repeats, a section between repeat signs is played twice, and otherwise only its last ending is.
+// first and last are the chosen bars. A section that is only partly chosen isn't repeated.
+export function jumps(bars, repeats, first, last) {
+  const out = [], end = b => b.start + b.len;
+  let open = 0;
+  bars.forEach((b, i) => {
+    if (b.repeat) open = i;
+    if (!b.again) return;
+    const one = b.ending ? bars.findIndex((x, k) => k >= open && x.ending === 1) : -1, back = repeats && open >= first && i <= last;
+    if (back) out.push({ from: end(b), to: bars[open].start });
+    // The first ending is left out the second time, or altogether.
+    if (one >= 0 && bars[i + 1] && i < last && one > first) out.push({ from: bars[one].start, to: bars[i + 1].start, after: back && end(b) });
+    open = i + 1;
+  });
+  return out;
+}
+
 export function readScore(xml) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const parts = [...doc.querySelectorAll('part')].map(readPart), { bars } = parts[0];
@@ -13,9 +31,9 @@ export function readScore(xml) {
 }
 
 function readPart(part) {
-  let divisions = 1, sig = 0, meter = 4, transpose = 0, start = 0, clef = 'bass';
+  let divisions = 1, sig = 0, meter = 4, time = '', ending = 0, transpose = 0, start = 0, clef = 'bass';
   // voices: the notes of each voice, a chord as one note; players: words that say who plays, or how; tempos: changes of speed
-  const bars = [], voices = {}, dynamics = [], players = [], tempos = [], marks = [];
+  const bars = [], voices = {}, dynamics = [], players = [], tempos = [], marks = [], pedals = [];
   for (const [bar, measure] of [...part.querySelectorAll('measure')].entries()) {
     let at = start, end = start, chord;
     const altered = {}, info = { start, words: [] };       // accidentals so far in the bar
@@ -23,20 +41,30 @@ function readPart(part) {
       const span = +(text(el, 'duration') || 0) / divisions;
       if (el.tagName === 'attributes') {
         divisions = +(text(el, 'divisions') || divisions); sig = +(text(el, 'fifths') ?? sig);
-        if (text(el, 'beats')) meter = text(el, 'beats') * 4 / text(el, 'beat-type');
+        if (text(el, 'beats')) { meter = text(el, 'beats') * 4 / text(el, 'beat-type'); time = `${text(el, 'beats')}/${text(el, 'beat-type')}`; }
         transpose = +(text(el, 'transpose chromatic') ?? transpose);
         if (el.querySelector('clef')) clef = text(el, 'clef line') === '4' && text(el, 'clef sign') === 'C' ? 'tenor' : 'bass';
       } else if (el.tagName === 'direction') {
-        const mark = el.querySelector('dynamics > *')?.tagName, words = text(el, 'words'), wedge = el.querySelector('wedge')?.getAttribute('type');
+        const mark = text(el, 'other-dynamics') || el.querySelector('dynamics > *')?.tagName, words = text(el, 'words'), wedge = el.querySelector('wedge')?.getAttribute('type');
         if (mark) dynamics.push({ at, mark });
         if (wedge) dynamics.push({ at, mark: wedge });
         if (/^(Tutti|Bass[io]|Vc|Cb|pizz|arco)\b/.test(words)) players.push({ at, words });
-        if (words === 'cresc.' || words === 'dim.') dynamics.push({ at, mark: words.slice(0, -1) });
+        const pedal = el.querySelector('pedal')?.getAttribute('type');
+        if (pedal === 'start') pedals.push({ at, until: Infinity });
+        if (pedal === 'stop' && pedals.length) pedals.at(-1).until = at;
+        if (/^(cresc|dim|dimin)\.$/.test(words)) dynamics.push({ at, mark: words.slice(0, -1) });
         else if (words) info.words.push(words);
         // The heading and the words SOLO and TUTTI are printed elsewhere.
         const heading = /^(SOLO|TUTTI)$/.test(words) || el.querySelector('words[font-weight=bold]');
+        if (heading && bar && !/^(SOLO|TUTTI)$/.test(words)) info.heading = words;
         if (!heading && (words || LEVELS[mark])) marks.push({ at, text: words || mark, loud: !words });
       } else if (el.tagName === 'sound') { if (el.hasAttribute('tempo')) tempos.push({ at, tempo: +el.getAttribute('tempo') });
+      } else if (el.tagName === 'barline') {
+        const e = el.querySelector('ending'), again = el.querySelector('repeat')?.getAttribute('direction');
+        if (e?.getAttribute('type') === 'start') ending = parseInt(e.getAttribute('number'));
+        if (ending) info.ending = ending;
+        if (e && e.getAttribute('type') !== 'start') ending = 0;
+        if (again) info[again === 'forward' ? 'repeat' : 'again'] = true;
       } else if (el.tagName === 'backup') at -= span;
       else if (el.tagName === 'forward') { at += span; end = Math.max(end, at); }
       else if (el.tagName === 'note') {
@@ -48,7 +76,7 @@ function readPart(part) {
         if (has('chord')) { chord.tones.push(tone); continue; }
         const type = text(el, 'type');
         chord = { bar, voice: text(el, 'voice') || '1', at, clef, len: span, grace: has('grace'), slash: has('grace[slash=yes]'), value: VALUES[type] || 1, dot: el.querySelectorAll('dot').length, rest: !tone, tones: tone ? [tone] : [],
-          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletEnd: has('tuplet[type=stop]'),
+          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
           trill: has('trill-mark'), turn: has('turn'), lowered: text(el, 'accidental-mark'), hold: has('fermata'),
           tremolo: +(text(el, 'tremolo') || 0), beam: { begin: 1, end: 2 }[text(el, 'beam')] || 0 };
         if (chord.trill || chord.turn) chord.upper = next(tone, 1, altered, sig) + transpose;
@@ -58,10 +86,11 @@ function readPart(part) {
         at += span; end = Math.max(end, at);
       }
     }
-    bars.push({ ...info, len: end > start ? end - start : meter, sig });
+    if (ending) info.ending = ending;
+    bars.push({ ...info, len: end > start ? end - start : meter, sig, time });
     start += bars.at(-1).len;
   }
-  return { id: part.id, bars, voices, dynamics, players, tempos, marks };
+  return { id: part.id, bars, voices, dynamics, players, tempos, marks, pedals };
 }
 function readPitch(el) {
   const letter = text(el, 'step'), octave = +text(el, 'octave'), alter = +(text(el, 'alter') || 0);
@@ -84,7 +113,8 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
     if (n.open) slurred = true;
     return { ...n, ...n.tones[0], drawn: n.value, joined, marks: n.grace ? [] : marks.filter(m => Math.abs(m.at - n.at) < EPS) };
   });
-  const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, text: b.words.find(w => w === 'SOLO' || w === 'TUTTI'), notes: notes.filter(n => n.bar === i) }));
+  const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, repeat: b.repeat, again: b.again, ending: b.ending, time: i && b.time !== bars[i - 1].time ? b.time : '',
+    text: b.words.find(w => w === 'SOLO' || w === 'TUTTI') || b.heading, heading: b.heading, notes: notes.filter(n => n.bar === i) }));
   // A short first bar is an upbeat, numbered 0.
   const count = bars[1] && bars[0].len < bars[1].len - EPS ? 0 : 1;
   return { time, bars: shown, notes, barLen: bars[1 - count].len, beat, count };
@@ -94,8 +124,9 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
 //   level   how loud, 1 for forte, and more for an accent
 //   bar, voice  where it is written
 //   joined  whether it is slurred to the note before; into: to the note after
+//   ring    the place where the pedal comes up, for a note played on a piano with the pedal down
 //   stac, trill (the MIDI number of its upper note) and fades, for a forte-piano that dies away
-export function perform({ voices, dynamics }) {
+export function perform({ voices, dynamics, pedals }) {
   const out = [];
   for (const line of Object.values(voices)) {
     let slurred = false, before = [], graces = [];         // before: what the last chord sounds
@@ -148,6 +179,8 @@ export function perform({ voices, dynamics }) {
       delete ties[tone.midi];
       const e = held || { at, len: 0, midi: tone.midi, bar: n.bar, voice: n.voice, ...loud, joined: joined && !again, stac: n.stac, trill: n.trill && tone === n.tones[0] ? n.upper : 0 };
       e.len += len; e.into = into;
+      const pedal = pedals.find(p => p.at <= at + EPS && p.until > at + EPS);
+      if (pedal) e.ring = pedal.until;
       if (!held) out.push(e);
       if (tone.tie) ties[tone.midi] = e;
       return e;
@@ -156,14 +189,15 @@ export function perform({ voices, dynamics }) {
 }
 // How loud a part is at a given place. A hairpin or cresc. leads to the next mark, or a step louder
 // or softer when none follows.
-const LEVELS = { pp: .3, p: .42, mp: .52, mf: .68, f: 1, ff: 1.2, fp: .42, sf: 1.3, sfz: 1.3 };
-const STEP = { cresc: 1.6, crescendo: 1.6, dim: .62, diminuendo: .62 };
+const LEVELS = { pp: .3, p: .42, mp: .52, mf: .68, f: 1, ff: 1.2, fp: .42, sfp: .42, sf: 1.3, sfz: 1.3, fz: 1.3, rf: 1.3, rfz: 1.3, mfz: 1.15 };
+const STEP = { cresc: 1.6, crescendo: 1.6, dim: .62, dimin: .62, diminuendo: .62 };
+const SUDDEN = /^(m?fz|sfz?|rfz?)$/;                        // these are for one note, and then the level is as before
 function loudness(dynamics, at) {
   const i = dynamics.findLastIndex(d => d.at <= at + EPS), d = dynamics[i], next = dynamics[i + 1];
   if (!d) return { level: 1 };
-  if (d.mark === 'fp' && d.at > at - EPS) return { level: 1, fades: true };
+  if (/^s?fp$/.test(d.mark) && d.at > at - EPS) return { level: 1, fades: true };
   const before = () => loudness(dynamics.slice(0, i), d.at).level;
-  if (d.mark === 'sf' || d.mark === 'sfz') return { level: before() * (d.at > at - EPS ? LEVELS.sf : 1) };
+  if (SUDDEN.test(d.mark)) return { level: before() * (d.at > at - EPS ? LEVELS[d.mark] : 1) };
   if (d.mark === 'stop') {
     // What the hairpin came to, unless a mark stands at its end.
     const from = dynamics.slice(0, i).findLastIndex(x => STEP[x.mark]), h = dynamics[from];

@@ -1,4 +1,4 @@
-// A play-along: a concerto with the orchestra playing from the full score, for a page laid out like
+// A play-along: a concerto with the orchestra, or a piece with piano, playing from the full score, for a page laid out like
 // ../mozart/index.html. The page gives playAlong a description of its piece:
 //   id          the name to remember its settings under
 //   solo        the id of the solo part in the MusicXML files
@@ -15,20 +15,21 @@
 //     entry                the number of the bar where playing starts at first
 //     countIn              how many beats to click before the first bar, where the solo has no lead-in
 //     entryTitle           what the Solo button says when pointed at
-// With more than one movement, the page needs a menu with the id movement.
+// With more than one movement, the page needs a menu with the id movement. If the piece has repeat signs,
+// a checkbox with the id repeats says whether to follow them.
 // Bars are numbered from 1, or from 0 for a movement that starts with an upbeat.
 import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from './ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from './sound.js';
 import { createTransport } from './transport.js';
 import { createScore } from './score.js';
-import { readScore, toPiece, perform, pauses, players } from './musicxml.js';
+import { readScore, toPiece, perform, pauses, players, jumps } from './musicxml.js';
 import { createFullScore } from './fullscore.js';
 import { files, playNote, orchestraVolume } from './orchestra.js';
 
 const EPS = 1e-6;
 export async function playAlong({ id, solo: SOLO, sections, ossia, bassOnly, marks, pizz, movements }) {
 const many = movements.length > 1;
-const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', 'vol', 'click', 'loop'];
+const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', 'vol', 'click', 'loop', ...$('repeats') ? ['repeats'] : []];
 if (many) $('movement').innerHTML = movements.map((m, i) => `<option value="${i}">${m.name}</option>`).join('');
 const { saved, save: store } = settings(id, FIELDS);
 for (const [f, v] of [['show', 'solo'], ['hear', 'orchestra'], ...many ? [['movement', '0']] : []]) if (!$(f).value) $(f).value = v;
@@ -125,12 +126,26 @@ function seek(q, t) {
   if (at < 0) at = m.notes.length;
   for (const n of m.notes.slice(0, at)) if (n.at + n.len > q + .1 && heard(n)) play(n, t, q);
 }
-const play = (n, t, from) => playNote(n.section, n, t, secs(from, Math.min(n.at + n.len, end())), from > n.at + EPS);
+const play = (n, t, from) => playNote(n.section, n, t, secs(from, Math.min(Math.max(n.at + n.len, n.ring || 0), end())), from > n.at + EPS);
+// The repeats already taken, and whether playing has just started or come from somewhere else, so
+// that a start in a first ending isn't skipped.
+let taken = new Set(), fresh;
+function jump() {
+  if (fresh) { fresh = false; return; }
+  for (const j of jumps(m.bars, $('repeats')?.checked, view.first, view.last)) {
+    if (Math.abs(j.from - pos) > EPS) continue;
+    if (j.to < j.from ? taken.has(j.from) : j.after && !taken.has(j.after)) continue;
+    if (j.to < j.from) taken.add(j.from);
+    return j;
+  }
+}
+function start(q, t) { taken = new Set(); fresh = true; seek(q, t); }
 function step() {
-  const t = tr.nextT, stop = end(), { notes, bars } = m;
-  if (pos >= stop - EPS) {
+  const t = tr.nextT, stop = end(), { notes, bars } = m, j = jump();
+  if (j) seek(j.to, t);
+  else if (pos >= stop - EPS) {
     if (!$('loop').checked) { tr.queue.push({ t, end: true }); return false; }
-    seek(bars[view.first].start, t);
+    start(bars[view.first].start, t); fresh = false;
   }
   tr.queue.push({ t, q: pos });
   if (nextBeat <= pos + EPS) { tick(t, bars.some(b => Math.abs(b.start - pos) < EPS)); nextBeat += mv.beat; }
@@ -143,7 +158,7 @@ const tr = createTransport({
   begin() {
     score().startFollowing(); score().follow(view.start);
     if (mv.countIn && !view.start) for (let k = 0; k < mv.countIn; k++) { tick(tr.nextT, !k, true); tr.nextT += 60 / num('bpm'); }
-    seek(view.start, tr.nextT);
+    start(view.start, tr.nextT);
   },
   show(e) {
     if (e.end) { tr.stop(); return; }
@@ -158,7 +173,7 @@ function moved() {
   if (!tr.playing) return;
   silence();
   tr.queue = []; tr.nextT = ctx.currentTime + .12;
-  score().startFollowing(); seek(view.start, tr.nextT); tr.schedule();
+  score().startFollowing(); start(view.start, tr.nextT); tr.schedule();
 }
 
 function choose(first, last) {
