@@ -8,6 +8,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
 - `weber/`: a play-along for the whole of Weber's Bassoon Concerto, Op. 75
 - `ozi/`: a play-along for Ozi's Six Duets for Two Bassoons, as either player
+- `weissenborn/`: a play-along for Weissenborn's Capriccio, Op. 14, with piano
 
 Each shows the notes on screen, plays them and highlights the current one.
 
@@ -153,13 +154,30 @@ say where the original is unclear.
 `musicxml/ozi-duets-musicxml.zip` holds the twelve movements as MusicXML, the same files that the
 app uses.
 
+## Weissenborn Capriccio play-along
+
+`weissenborn/` plays the whole Capriccio for bassoon and piano, Op. 14 (563 bars). It works like the Mozart
+play-along, with a piano in place of the orchestra.
+
+- It starts at 184 quarter notes a minute. The score says only *Allegro assai*, so this is a suggestion.
+  The *Poco lento* plays at 0.7 of the tempo, and the *poco a poco ritenuto* leads down to it.
+- The three repeated sections are played twice, with their first and second endings. A setting turns
+  the repeats off. A section is repeated only when all of it is among the chosen bars.
+- In bars 291 to 417 the bassoon is mostly in 2/4 against the piano's 3/4. The bars are equally long, and the
+  metronome clicks the piano's three beats.
+
+The notes were transcribed from the Cundy-Bettoney edition (plate 6064), and compared with a
+separate machine reading of the same pages; where the two differed, the print was checked again.
+The piece is [on IMSLP](https://imslp.org/wiki/Capriccio,_Op.14_(Weissenborn,_Julius)). Hairpins and the piano's pedal marks
+are shown only in the full score. `weissenborn/capriccio.xml` can also be opened in notation programs such as MuseScore.
+
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `ozi/`: one folder per app, with its page, the styles only it
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `ozi/`, `weissenborn/`: one folder per app, with its page, the styles only it
   uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  `mozart/`, `weber/` and `ozi/` hold their scores as MusicXML.
+  `mozart/`, `weber/`, `ozi/` and `weissenborn/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -169,11 +187,11 @@ app uses.
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
-  - `playalong.js`: the page of a play-along with orchestra, for `mozart/`, `weber/` and `ozi/`;
+  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `ozi/` and `weissenborn/`;
     `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
-- `orchestra/`: the notes of each orchestral instrument in one MP3 file, and `samples.js`, which
+- `orchestra/`: the notes of each orchestral instrument, and of a piano, in one MP3 file each, and `samples.js`, which
   says where each note is
 - `musicxml/`: the Milde studies, the Weber concerto and the Ozi duets as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;

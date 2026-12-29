@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Weissenborn Capriccio play-along</title>
+<meta name="claude:search" content="A play-along for the whole of Julius Weissenborn's Capriccio for bassoon and piano, Op. 14. The piano plays while the bassoon part, both parts or the piano part alone is shown as sheet music, with the notes being played highlighted. Controls set the tempo, whether the bassoon is heard, whether the written repeats are played, a range of bars to repeat, the volumes and the reference pitch. Black notes on white music paper with a dark control panel and blue LED displays.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../common/style.css">
+<link rel="stylesheet" href="../common/score.css">
+<link rel="modulepreload" href="../common/theory.js">
+<link rel="modulepreload" href="../common/ui.js">
+<link rel="modulepreload" href="../common/sound.js">
+<link rel="modulepreload" href="../common/transport.js">
+<link rel="modulepreload" href="../common/engrave.js">
+<link rel="modulepreload" href="../common/score.js">
+<link rel="modulepreload" href="../common/playalong.js">
+<link rel="modulepreload" href="../orchestra/samples.js">
+<link rel="modulepreload" href="../common/musicxml.js">
+<link rel="modulepreload" href="../common/orchestra.js">
+<link rel="modulepreload" href="../common/fullscore.js">
+<style>
+.shown{width:230px}.shown label{color:var(--soft)}
+.go{column-gap:22px;grid-template-columns:minmax(110px,140px) auto minmax(0,200px) auto auto minmax(0,1fr)}
+.bars{display:grid;grid-template-columns:56px auto 56px auto auto;gap:8px;align-items:center;margin-top:4px}
+#full,#orchestra{overflow-x:auto}
+.pages{position:relative;min-width:760px}
+.pages .stem{fill:currentColor}.pages .on .stem{fill:var(--hot)}
+.pages>div{position:absolute;pointer-events:none}
+.pages .veil{background:var(--bg);opacity:.68}
+.pages .glow{background:var(--glow);mix-blend-mode:multiply;border-radius:6px}
+.pages .start{width:12px!important;height:9px!important;background:var(--hot);clip-path:polygon(0 0,100% 0,50% 100%)}
+@media(max-width:1170px){.go{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:560px){.go{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:12px}#play,.tempo{grid-column:span 3}.hear{grid-column:span 4}#loopbox{grid-column:span 2}.barbox{grid-column:1/-1;order:1}.keys{order:2}.bars{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto}}
+</style></head><body>
+<main>
+<header><h1>Julius Weissenborn, Op. 14</h1>
+<h2>Capriccio</h2>
+<div class="shown"><label for="show">Show</label><select id="show"><option value="solo">Bassoon part</option><option value="full">Piano and bassoon</option><option value="orchestra">Piano alone</option></select></div>
+<span id="about">563 bars, Allegro assai. The bassoon comes in at the end of bar 6.</span></header>
+<p id="msg" role="status"></p>
+<div id="music">
+<div id="part" class="staff score" role="img" aria-label="The bassoon part, shown as sheet music"></div>
+<div id="full" class="staff score" role="img" aria-label="The full score, shown as sheet music" hidden></div>
+<div id="orchestra" class="staff score" role="img" aria-label="The piano part, shown as sheet music" hidden></div>
+</div>
+</main>
+<section class="panel" aria-label="Controls"><div class="in">
+<div class="go">
+<button id="play" disabled>Loading</button>
+<div class="tempo"><label for="bpm" id="unit">Quarter notes a minute</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="40" max="260" value="184"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
+<div class="hear"><label for="hear">Hear</label><select id="hear"><option value="orchestra">Piano alone</option><option value="both">Piano and bassoon</option></select></div>
+<div class="barbox"><span class="lab">Play bars</span><div class="bars"><input id="from" type="number" inputmode="numeric" min="1" value="1" aria-label="First bar"><span>to</span><input id="to" type="number" inputmode="numeric" min="1" value="563" aria-label="Last bar"><button id="entry" hidden>Solo</button><button id="all">All</button></div></div>
+<label class="chk" id="loopbox"><input id="loop" type="checkbox">Repeat</label>
+<div class="keys"><button id="wide" aria-pressed="false" hidden></button><button id="more" aria-expanded="false" aria-controls="set">Settings</button></div>
+</div>
+<div id="set" hidden><div class="f">
+<label>Piano volume<input id="orch" type="range" min="0" max="100" value="80"></label>
+<label>Bassoon volume<input id="vol" type="range" min="0" max="100" value="55"></label>
+<label>Metronome volume<input id="click" type="range" min="0" max="100" value="0"></label>
+<div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
+<label class="chk"><input id="repeats" type="checkbox" checked>Play the written repeats</label>
+</div>
+<small>Click any note to start from there. Space starts and stops. Score transcribed from the Cundy-Bettoney edition (plate 6064); the piece is <a href="https://imslp.org/wiki/Capriccio,_Op.14_(Weissenborn,_Julius)">on IMSLP</a>. Piano: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios, CC0. Bassoon adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
