@@ -2,7 +2,7 @@ import { playAlong } from '../common/playalong.js';
 
 playAlong({
   id: 'vivaldi-rv481', solo: 'P1', bassOnly: true, marks: true,
-  sections: { P2: ['violins1'], P3: ['violins2'], P4: ['violas'], P5: ['cellos'], P6: ['basses'] },
+  sections: { P2: ['violins1'], P3: ['violins2'], P4: ['violas'], P5: ['cellos'], P6: ['basses'], P7: ['harpsichord'] },
   movements: [
     { file: 'allegro.xml', name: 'Allegro', about: '92 bars. The solo begins at the end of bar 15.',
       time: 'C', beat: 1, bpm: 104, unit: 'Quarter notes a minute', entry: 14, entryTitle: 'From bar 14, two bars before the solo' },

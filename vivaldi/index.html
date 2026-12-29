@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Vivaldi Bassoon Concerto play-along</title>
-<meta name="claude:search" content="A play-along for all three movements of Vivaldi's Bassoon Concerto in D minor, RV 481. The strings play from the full score while the bassoon part, the full score or the orchestra alone is shown as sheet music, with the notes being played highlighted. Controls set the movement, the tempo, whether the solo bassoon is heard, a range of bars to repeat, the volumes and the reference pitch. Black notes on white music paper with a dark control panel and blue LED displays.">
+<meta name="claude:search" content="A play-along for all three movements of Vivaldi's Bassoon Concerto in D minor, RV 481. The strings and a harpsichord play from the full score while the bassoon part, the full score or the orchestra alone is shown as sheet music, with the notes being played highlighted. Controls set the movement, the tempo, whether the solo bassoon is heard, a range of bars to repeat, the volumes and the reference pitch. Black notes on white music paper with a dark control panel and blue LED displays.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../common/style.css">
 <link rel="stylesheet" href="../common/score.css">
@@ -55,11 +55,12 @@
 </div>
 <div id="set" hidden><div class="f">
 <label>Orchestra volume<input id="orch" type="range" min="0" max="100" value="80"></label>
+<label>Harpsichord volume<input id="keys" type="range" min="0" max="100" value="80"></label>
 <label>Bassoon volume<input id="vol" type="range" min="0" max="100" value="55"></label>
 <label>Metronome volume<input id="click" type="range" min="0" max="100" value="0"></label>
 <div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
 </div>
-<small>Click any note to start from there. Space starts and stops. Score: © Rutger Hofman 2016, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://imslp.org/wiki/Bassoon_Concerto_in_D_minor,_RV_481_(Vivaldi,_Antonio)">his LilyPond edition on IMSLP</a>, converted to MusicXML with small changes, listed in the README; the converted score is under the same license. Orchestra: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> by Versilian Studios, CC0. Bassoon adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></div>
+<small>Click any note to start from there. Space starts and stops. Score: © Rutger Hofman 2016, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://imslp.org/wiki/Bassoon_Concerto_in_D_minor,_RV_481_(Vivaldi,_Antonio)">his LilyPond edition on IMSLP</a>, converted to MusicXML with small changes, listed in the README; the converted score is under the same license. The harpsichord part is not in that edition: Claude worked it out from the bass and the harmony. Orchestra: <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a> and, for the harpsichord, the <a href="https://github.com/sgossner/VCSL">Versilian Community Sample Library</a>, both by Versilian Studios, CC0. Bassoon adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</small></div>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
 <script type="module" src="app.js"></script>

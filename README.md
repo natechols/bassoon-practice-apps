@@ -126,12 +126,17 @@ app uses.
 ## Vivaldi concerto play-along
 
 `vivaldi/` plays all three movements of the Bassoon Concerto in D minor, RV 481 (244 bars), with
-strings: violins, violas, cellos and basses. There is no harpsichord. It works like the Weber play-along.
+strings (violins, violas, cellos and basses) and a harpsichord. It works like the Weber play-along.
 
 - Each movement starts two bars before the solo: at bar 14, bar 8 and bar 17. The Larghetto begins
   with an upbeat, which is bar 0.
 - It starts at 104, 44 and 138 quarter notes a minute. The score gives no numbers, so these are only
   suggestions.
+- Settings has a volume for the harpsichord, which can be turned down to nothing.
+
+The edition has no harpsichord part. Claude worked out the one here from the bass and the harmony: the
+left hand plays the cello part, and the right hand plain three-note chords, mostly where the bass plays
+and not where everyone is in unison. A player would do more with it.
 
 The score is by Rutger Hofman, © 2016, licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It was converted to MusicXML from his LilyPond
@@ -143,6 +148,7 @@ same license. These things were changed:
 - In bar 58 of the first movement, a forte in brackets was added to the violins and cellos, which
   otherwise have no mark after their *pp* in bar 53.
 - The words SOLO and TUTTI were added, and some courtesy accidentals. Bowings were left out.
+- The harpsichord part (Cembalo) was added.
 
 ## Files
 
@@ -185,7 +191,9 @@ up from G5.
 
 The files in `orchestra/` are adapted from
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, which is
-in the public domain (CC0). They have been trimmed, tuned and levelled.
+in the public domain (CC0). The harpsichord, an Italian one, is from the same maker's
+[Versilian Community Sample Library](https://github.com/sgossner/VCSL), also CC0. They have been
+trimmed, tuned and levelled.
 
 ## Font credits
 

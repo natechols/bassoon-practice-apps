@@ -15,7 +15,8 @@
 //     entry                the number of the bar where playing starts at first
 //     countIn              how many beats to click before the first bar, where the solo has no lead-in
 //     entryTitle           what the Solo button says when pointed at
-// With more than one movement, the page needs a menu with the id movement.
+// With more than one movement, the page needs a menu with the id movement. A page with a harpsichord
+// can have a slider for it with the id keys.
 // Bars are numbered from 1, or from 0 for a movement that starts with an upbeat.
 import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from './ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from './sound.js';
@@ -28,7 +29,7 @@ import { files, playNote, orchestraVolume } from './orchestra.js';
 const EPS = 1e-6;
 export async function playAlong({ id, solo: SOLO, sections, ossia, bassOnly, marks, pizz, movements }) {
 const many = movements.length > 1;
-const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', 'vol', 'click', 'loop'];
+const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', ...$('keys') ? ['keys'] : [], 'vol', 'click', 'loop'];
 if (many) $('movement').innerHTML = movements.map((m, i) => `<option value="${i}">${m.name}</option>`).join('');
 const { saved, save: store } = settings(id, FIELDS);
 for (const [f, v] of [['show', 'solo'], ['hear', 'orchestra'], ...many ? [['movement', '0']] : []]) if (!$(f).value) $(f).value = v;
@@ -196,7 +197,7 @@ bindControls(FIELDS, async f => {
     return;
   }
   soundChanged(f);
-  if (f === 'orch' && ctx) orchestraVolume();
+  if ((f === 'orch' || f === 'keys') && ctx) orchestraVolume();
   save();
   if (f === 'show') {
     await draw();

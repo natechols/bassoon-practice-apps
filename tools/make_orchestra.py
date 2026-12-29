@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build the orchestra samples in ../orchestra.
 
-Usage: make_orchestra.py path/to/VSCO-2-CE [instrument ...]
+Usage: make_orchestra.py path/to/recordings [instrument ...]
 
-With names of instruments, only those are made, and the rest stay as they are.
+With names of instruments, only those are made. Any that aren't in the recordings stay as they are too.
 
 Get the recordings, VSCO 2 Community Edition (CC0), from https://github.com/sgossner/VSCO-2-CE
+and, for the harpsichord, the Versilian Community Sample Library (CC0) from https://github.com/sgossner/VCSL
 Needs numpy, and ffmpeg on the PATH. Takes under a minute.
 
 All the notes of an instrument go one after another into a single MP3 file, and samples.js lists
@@ -29,7 +30,7 @@ GAP = 0.15             # silence between samples
 LOUD, PEAK = 0.1, 0.16  # level of a held note, and of the attack of a short one
 
 # instrument: [(kind, layer, folder, the parts of the file names after the note, lowest and highest note)]
-# kind is "long" for held notes, "short" for spiccato and "hit" for drums; layer is "p" or "f".
+# kind is "long" for held notes, "short" for spiccato, "keys" for the harpsichord and "hit" for drums; layer is "p" or "f".
 # The plucked notes of all the strings are together, and there kind is the section.
 INSTRUMENTS = {
     "violins": [("long", "p", "Strings/Violin Section/susVib", ["v1"], 55, 86),
@@ -63,6 +64,7 @@ INSTRUMENTS = {
              ("violas", "p", "Strings/Viola Section/pizz", ["v1_rr1", "v1_rr2"], 48, 69),
              ("cellos", "p", "Strings/Cello Section/pizzT", ["v1_RR1", "v1_RR2"], 36, 60),
              ("basses", "p", "Strings/Solo Contrabass/Pizz", ["v1_rr1", "v1_rr2"], 28, 48)],
+    "harpsichord": [("keys", "f", "Chordophones/Zithers/Harpsichord, Italian/Sustains/stop1", ["1"], 35, 76)],
 }
 # The five drums as recorded: the frequency of each one's main tone, and the note it is tuned to here.
 DRUMS = {1: (89.7, 41), 2: (122.0, 47), 3: (142.6, 49), 4: (169.0, 52), 5: (191.3, 55)}
@@ -102,6 +104,8 @@ def prepare(job):
     x = load(path)
     if kind == "hit":
         return prepare_drum(x, path, midi)
+    if kind == "keys":
+        return prepare_string(x, midi)
     level, short = rms(x, 0.02), kind != "long"
     loud = level[:int(0.6 * RATE)].max() if short else np.median(level[len(x) // 5:len(x) // 2])
     attack = int(np.argmax(level > loud * 0.5))
@@ -136,6 +140,19 @@ def prepare_drum(x, path, midi):
     return x
 
 
+def prepare_string(x, midi):
+    """A plucked harpsichord string, left to die away."""
+    attack = int(np.argmax(rms(x, 0.005) > rms(x, 0.005).max() * 0.3))
+    x = np.pad(x, (RATE, RATE))[attack + RATE - int(LEAD * RATE):][:int(3.1 * RATE)]
+    x = retune(x, tuning(x[int((LEAD + 0.05) * RATE):][:int(1.2 * RATE)], midi))[:int(3 * RATE)]
+    x = x / np.sqrt(np.mean(x[int(LEAD * RATE):][:int(0.5 * RATE)] ** 2)) * LOUD
+    x = np.tanh(x / 0.6) * 0.6
+    fade_in, fade_out = int(0.03 * RATE), int(0.5 * RATE)
+    x[:fade_in] *= np.sin(np.linspace(0, np.pi / 2, fade_in)) ** 2
+    x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out)) ** 2
+    return x
+
+
 def listed():
     """What samples.js says now."""
     text = (OUT / "samples.js").read_text().split("SAMPLES = ")[1].rstrip().rstrip(";")
@@ -146,7 +163,7 @@ def main():
     if len(sys.argv) < 2 or set(sys.argv[2:]) - set(INSTRUMENTS):
         sys.exit(__doc__)
     source, only = Path(sys.argv[1]), sys.argv[2:]
-    listing = listed() if only else {}
+    listing = listed() if (OUT / "samples.js").exists() else {}
     OUT.mkdir(exist_ok=True)
     with Pool() as pool:
         for name, sets in INSTRUMENTS.items():
@@ -164,6 +181,8 @@ def main():
                     midi = 12 * (int(m[2]) + 2) + PITCH[m[1]]       # these files call middle C C3
                     if m[3] in takes and low <= midi <= high:
                         found.append((midi, kind, layer, path))
+            if not found:
+                continue
             found.sort(key=lambda f: (f[1], f[2], f[0], f[3].name))
             notes = pool.map(prepare, [(path, midi, kind) for midi, kind, _, path in found])
             silence, at, out, rows = np.zeros(int(GAP * RATE)), GAP, [np.zeros(int(GAP * RATE))], []
@@ -179,7 +198,7 @@ def main():
     lines = [f"  {name}: [\n" + "".join(f"    {json.dumps(r)},\n" for r in rows) + "  ],\n" for name, rows in listing.items()]
     (OUT / "samples.js").write_text(
         "// Where each note is in the MP3 files here. Written by tools/make_orchestra.py.\n"
-        "// Each row: kind (long, short or hit, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
+        "// Each row: kind (long, short, keys or hit, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
         f"export const LEAD = {LEAD}; // how far into each note its attack comes, in seconds\n"
         "export const SAMPLES = {\n" + "".join(lines) + "};\n")
 
