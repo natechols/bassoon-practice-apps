@@ -7,6 +7,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
 - `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
 - `weber/`: a play-along for the whole of Weber's Bassoon Concerto, Op. 75
+- `ozi/`: a play-along for Ozi's Six Duets for Two Bassoons, as either player
 
 Each shows the notes on screen, plays them and highlights the current one.
 
@@ -122,13 +123,43 @@ Hairpins are shown only in the full score.
 `musicxml/weber-op75-musicxml.zip` holds the three movements as MusicXML, the same files that the
 app uses.
 
+## Ozi duets play-along
+
+`ozi/` plays all twelve movements of Étienne Ozi's Six Duets for Two Bassoons. *You play* chooses the
+first or second bassoon, and the other one accompanies. It works like the other play-alongs.
+
+- Shows your part, both parts, or the other part. Plays the other bassoon alone, or both.
+- Follows the repeats, first and second endings, D.C., D.S. and Fine. *Play the written repeats* turns
+  them all off. After a D.C. or D.S. nothing is repeated again.
+- Counts a bar before every start, plus the beats before an upbeat; this can be turned off.
+- The score gives no numbers for the tempos, so those it starts with are only suggestions.
+
+The notes are from the edition by Patrick Paulson (March 2026), which is in the public domain and
+[on IMSLP](https://imslp.org/wiki/6_Bassoon_Duets_(Ozi,_%C3%89tienne)). They were read by program from the shapes in its PDF, and the lengths of the
+bars, the bar numbers and the accidentals were checked. Paulson's notes at the end of the edition
+say where the original is unclear.
+
+- Some bars of the first movement of Duet VI don't add up as printed, or show overlapping notes.
+  In bars 88, 94 and 102 of the first part an eighth is taken as a sixteenth, and in bars 94 and
+  102 so is the rest after it. In bar 101 the second part begins with the sixteenths E D C B.
+- In the first movement of Duet I, the first ending at bar 146 has no repeat sign. It is taken to go
+  back to bar 74.
+- In the Menuet of Duet IV, three fermatas are printed over the barlines after bars 24, 32 and 80. Here
+  they are on the last beat before the barline, which lasts twice as long each time it is played.
+- Two slanted strokes are a break in the print. They are shown, but the playing doesn't wait there.
+- In the first movement of Duet VI, pairs of thirty-second notes are played as written, not quicker
+  as the footnote in the edition asks.
+
+`musicxml/ozi-duets-musicxml.zip` holds the twelve movements as MusicXML, the same files that the
+app uses.
+
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`: one folder per app, with its page, the styles only it
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `ozi/`: one folder per app, with its page, the styles only it
   uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  `mozart/` and `weber/` hold their scores as MusicXML.
+  `mozart/`, `weber/` and `ozi/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -138,13 +169,13 @@ app uses.
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
-  - `playalong.js`: the page of a play-along with orchestra, for `mozart/` and `weber/`;
+  - `playalong.js`: the page of a play-along with orchestra, for `mozart/`, `weber/` and `ozi/`;
     `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
 - `orchestra/`: the notes of each orchestral instrument in one MP3 file, and `samples.js`, which
   says where each note is
-- `musicxml/`: the Milde studies and the Weber concerto as MusicXML files
+- `musicxml/`: the Milde studies, the Weber concerto and the Ozi duets as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;
   `tools/make_orchestra.py` does the same for `orchestra/`
 

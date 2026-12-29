@@ -10,6 +10,7 @@
 //   pizz        true if the strings pluck somewhere
 //   movements   the parts of the piece, each with
 //     file, name, about    its score, and what the page says about it
+//     note                 a remark to show above the music, if the page has a place with the id note
 //     time                 the time signature as score.js wants it
 //     beat                 how many quarter notes a beat lasts, for the tempo and the metronome
 //     bpm, unit            the usual tempo, and the label of the tempo box
@@ -105,6 +106,7 @@ async function turnTo(i) {
   view.first = whole(place.first, m.index(mv.entry)); view.last = whole(place.last, bars.length - 1);
   if (view.first > view.last) view.first = 0;
   view.start = bars[view.first].start;
+  if ($('note')) $('note').textContent = mv.note || '';
   if (mv.bpm) $('bpm').defaultValue = mv.bpm;
   $('bpm').value = place.bpm || mv.bpm || $('bpm').value; num('bpm');
   if (mv.unit) $('unit').textContent = mv.unit;
