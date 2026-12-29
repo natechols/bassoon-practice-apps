@@ -20,8 +20,8 @@
 #patterns b{display:block;font-size:20px;font-weight:400}
 #patterns [aria-pressed=true]{background:#000;color:#fff}
 .go{grid-template-columns:minmax(130px,180px) auto minmax(0,340px) minmax(0,1fr)}
-@media(max-width:900px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}#more{justify-self:stretch;grid-column:auto;min-height:44px}#patterns{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:560px){.pick{grid-template-columns:44px minmax(0,1fr) 44px}#type{grid-column:1/-1}.go{padding-block:8px}#play{min-height:44px}#more{grid-column:auto;min-height:44px}}
+@media(max-width:900px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}.keys{justify-self:stretch}#patterns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.pick{grid-template-columns:44px minmax(0,1fr) 44px}#type{grid-column:1/-1}.go{padding-block:8px}#play{min-height:44px}.keys{grid-column:auto}#more{min-height:44px}}
 </style></head><body>
 <main>
 <header><h1>Norman Herzberg’s scale patterns for bassoon</h1>
@@ -38,7 +38,7 @@
 <button id="play" disabled>Loading</button>
 <div><label for="bpm">Quarter notes a minute</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="20" max="200" value="60"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
 <div><label for="tone">Tone you hear</label><select id="tone"><option value="note">Play along, as written</option><option value="root">Reference pitch, on the keynote</option><option value="below">Play along, an octave below</option><option value="above">Play along, an octave above</option></select></div>
-<button id="more" aria-expanded="false" aria-controls="set">Settings</button>
+<div class="keys"><button id="wide" aria-pressed="false" hidden></button><button id="more" aria-expanded="false" aria-controls="set">Settings</button></div>
 </div>
 <div id="set" hidden><div class="f">
 <div><label for="after">After each pattern</label><select id="after"><option value="next">Go on, stop after pattern 8</option><option value="keys">Go on, then up a fifth</option><option value="again">Play it again</option><option value="stop">Stop</option></select></div>

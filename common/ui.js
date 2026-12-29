@@ -52,6 +52,43 @@ export function bindPlay(toggle) {
   });
 }
 
+// The full-screen button, which also keeps the screen from going to sleep. Where a page can't fill
+// the screen, as on an iPhone, it only keeps the screen on.
+export function bindScreen() {
+  const b = $('wide'), root = document.documentElement, full = document.fullscreenEnabled && root.requestFullscreen;
+  const warning = 'This browser can’t keep the screen on here, so it may still go to sleep.';
+  let on = false, lock = null, asking = false;
+  if (!full && !navigator.wakeLock) return;
+  b.title = full ? 'Full screen, and keep the screen on' : 'Keep the screen on';
+  b.setAttribute('aria-label', b.title); b.classList.toggle('sun', !full); b.hidden = false;
+
+  // The browser lets go of the lock whenever the page is hidden, so this is called again on return.
+  async function stayOn() {
+    if (!on || lock || asking || document.hidden) return;
+    asking = true;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      if (on) { lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } else l.release();
+    } catch { if (on && !document.hidden) $('msg').textContent = warning; }
+    asking = false;
+  }
+  function set(value) {
+    on = value; b.setAttribute('aria-pressed', on);
+    if (on) return stayOn();
+    lock?.release(); lock = null;
+    if ($('msg').textContent === warning) $('msg').textContent = '';
+  }
+  b.addEventListener('click', () => {
+    set(!on); // ask for the lock first, while the click still counts
+    if (!full) return;
+    if (on) root.requestFullscreen().catch(() => {}); // the screen still stays on
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  });
+  // Also when it is left another way, such as Esc or a swipe down on an iPad.
+  document.addEventListener('fullscreenchange', () => set(!!document.fullscreenElement));
+  document.addEventListener('visibilitychange', stayOn);
+}
+
 // Call once the page has drawn its music. Draws it again when the music font is in, and whenever
 // the box changes width.
 export function keepDrawn(box, render) {

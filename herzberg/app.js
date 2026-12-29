@@ -1,5 +1,5 @@
 import { TYPES, pretty, keyOf, noteName, tuning, tuningHint } from '../common/theory.js';
-import { $, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
+import { $, settings, bindControls, bindPlay, bindScreen, keepDrawn } from '../common/ui.js';
 import { loadSamples, soundChanged } from '../common/sound.js';
 import { parse, createScore } from '../common/score.js';
 import { createPlayer } from '../common/player.js';
@@ -94,6 +94,7 @@ bindControls(FIELDS, f => {
   save();
 });
 bindPlay(player.toggle);
+bindScreen();
 draw(); save();
 keepDrawn($('music'), score.render);
 loadSamples();

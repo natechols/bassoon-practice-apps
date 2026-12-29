@@ -1,4 +1,4 @@
-import { $, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
+import { $, settings, bindControls, bindPlay, bindScreen, keepDrawn } from '../common/ui.js';
 import { loadSamples, soundChanged } from '../common/sound.js';
 import { parse, createScore } from '../common/score.js';
 import { createPlayer } from '../common/player.js';
@@ -66,6 +66,7 @@ bindControls(FIELDS, f => {
   save();
 });
 bindPlay(player.toggle);
+bindScreen();
 const whole = Number.isInteger;
 open(whole(saved.study) && STUDIES[saved.study] ? saved.study : 0, whole(saved.first) ? saved.first : 0, whole(saved.last) ? saved.last : undefined);
 keepDrawn($('music'), score.render);

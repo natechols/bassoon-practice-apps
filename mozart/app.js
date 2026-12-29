@@ -1,4 +1,4 @@
-import { $, num, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
+import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from '../common/ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from '../common/sound.js';
 import { createTransport } from '../common/transport.js';
 import { createScore } from '../common/score.js';
@@ -134,6 +134,7 @@ bindControls(FIELDS, async f => {
   }
 });
 bindPlay(tr.toggle);
+bindScreen();
 for (const k in boxes) boxes[k].hidden = k !== $('show').value;
 let placed = false;
 keepDrawn($('music'), async () => {

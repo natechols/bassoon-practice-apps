@@ -1,5 +1,5 @@
 import { LETTERS, NATURAL, SIGNATURES, SIGNS, TYPES, ARTICULATIONS, pretty, alterIn, keyOf as keyFor, noteName, tuning, tuningHint } from '../common/theory.js';
-import { $, num, settings, bindControls, bindPlay, keepDrawn } from '../common/ui.js';
+import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from '../common/ui.js';
 import { ctx, startVoice, endVoice, silence, tick, heard, loadSamples, soundChanged } from '../common/sound.js';
 import { createTransport } from '../common/transport.js';
 import { VF, svgEl, newPicture, slurArc, moveHighlight } from '../common/engrave.js';
@@ -258,6 +258,7 @@ bindControls(FIELDS, f => {
   save();
 });
 bindPlay(tr.toggle);
+bindScreen();
 shown = scale;
 render();
 keepDrawn($('cur'), render);

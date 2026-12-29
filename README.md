@@ -22,6 +22,12 @@ won't work, because browsers block a page on disk from loading scripts and sound
 also need an internet connection to load [VexFlow](https://www.vexflow.com) 5.0.0, which draws the
 notation.
 
+In every app, the button with four corners fills the screen and keeps it from going to sleep, until
+you press it again or leave full screen. An iPad needs iPadOS 16.4 or later to stay awake. iPhones
+can't show a page full screen, so there the button is a sun and only keeps the screen on. Browsers
+allow this only on `https` pages and on `localhost`, so it won't keep an iPad awake when the iPad
+opens the apps from a computer by its `http` address.
+
 ## Scale practice
 
 Plays each scale in 16 beats, so that scales run on in steady time.
@@ -102,7 +108,7 @@ the full score, and isn't played.
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
   - `theory.js`: notes, keys, scales, articulations and the tuning chart
-  - `ui.js`: remembered settings and controls
+  - `ui.js`: remembered settings, controls and full screen
   - `sound.js`: the bassoon and the metronome; `transport.js`: starting, stopping and keeping time
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
