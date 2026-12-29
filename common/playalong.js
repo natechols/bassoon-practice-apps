@@ -1,7 +1,8 @@
 // A play-along: a concerto with the orchestra, or a piece with piano, playing from the full score, for a page laid out like
 // ../mozart/index.html. The page gives playAlong a description of its piece:
 //   id          the name to remember its settings under
-//   solo        the id of the solo part in the MusicXML files
+//   solo        the id of the solo part in the MusicXML files, or a list of parts to choose from, for a
+//               duet: the page then needs a menu with the id player that has the numbers from 0 as values
 //   sections    which sections of orchestra.js play each other part, by the part's id
 //   ossia       true if the second voice of the solo part is an alternative, which isn't played
 //   bassOnly    true to keep the bassoon part in bass clef
@@ -17,6 +18,7 @@
 //     entryTitle           what the Solo button says when pointed at
 // With more than one movement, the page needs a menu with the id movement. If the piece has repeat signs,
 // a checkbox with the id repeats says whether to follow them.
+// A checkbox with the id count, if there is one, turns on a bar of clicks before every start.
 // Bars are numbered from 1, or from 0 for a movement that starts with an upbeat.
 import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from './ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from './sound.js';
@@ -29,10 +31,11 @@ import { files, playNote, orchestraVolume } from './orchestra.js';
 const EPS = 1e-6;
 export async function playAlong({ id, solo: SOLO, sections, ossia, bassOnly, marks, pizz, movements }) {
 const many = movements.length > 1;
-const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', 'vol', 'click', 'loop', ...$('repeats') ? ['repeats'] : []];
+const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', 'vol', 'click', 'loop', ...['repeats', 'count', 'player'].filter($)];
+const choice = Array.isArray(SOLO), soloId = () => choice ? SOLO[+$('player').value] : SOLO;
 if (many) $('movement').innerHTML = movements.map((m, i) => `<option value="${i}">${m.name}</option>`).join('');
 const { saved, save: store } = settings(id, FIELDS);
-for (const [f, v] of [['show', 'solo'], ['hear', 'orchestra'], ...many ? [['movement', '0']] : []]) if (!$(f).value) $(f).value = v;
+for (const [f, v] of [['show', 'solo'], ['hear', 'orchestra'], ...many ? [['movement', '0']] : [], ...choice ? [['player', '0']] : []]) if (!$(f).value) $(f).value = v;
 // What was last chosen in each movement: { first, last, bpm }.
 const places = saved.places || (many ? {} : { 0: { first: saved.first, last: saved.last, bpm: saved.bpm } });
 
@@ -49,7 +52,9 @@ async function open(i) {
   const { file, time, beat } = movements[i];
   const response = await fetch(file);
   if (!response.ok) throw new Error(file);
-  const { doc, parts, bars } = readScore(await response.text()), solo = parts.find(p => p.id === SOLO);
+  const { doc, parts, bars } = readScore(await response.text()), solo = parts.find(p => p.id === soloId());
+  // In a duet the headings and signs stand over the first part only.
+  if (choice) solo.bars.forEach((b, k) => { for (const f of ['heading', 'segno', 'fine', 'back', 'sign']) b[f] = bars[k][f]; });
   // Everything there is to play, in order: each note with the section that plays it.
   const notes = parts.flatMap(p => p === solo
     ? perform(ossia ? { ...p, voices: { 1: p.voices[1] } } : p).map(n => ({ ...n, section: 'bassoon' }))
@@ -91,10 +96,11 @@ async function draw() {
 // Turn to a movement, at the bars last chosen in it.
 async function turnTo(i) {
   if (tr.playing) tr.stop();
-  try { opened[i] ??= await open(i); } catch (e) {
+  const key = i + soloId();
+  try { opened[key] ??= await open(i); } catch (e) {
     console.error(e); $('msg').textContent = 'The score could not load. Reload the page to try again.'; throw e;
   }
-  which = i; mv = movements[i]; m = opened[i];
+  which = i; mv = movements[i]; m = opened[key];
   const { bars } = m, place = places[i] || {}, whole = (v, or) => Number.isInteger(v) && v >= 0 && v < bars.length ? v : or;
   view.first = whole(place.first, m.index(mv.entry)); view.last = whole(place.last, bars.length - 1);
   if (view.first > view.last) view.first = 0;
@@ -102,13 +108,13 @@ async function turnTo(i) {
   if (mv.bpm) $('bpm').defaultValue = mv.bpm;
   $('bpm').value = place.bpm || mv.bpm || $('bpm').value; num('bpm');
   if (mv.unit) $('unit').textContent = mv.unit;
-  if (many) { $('name').textContent = mv.name; $('about').textContent = mv.about; $('entry').title = mv.entryTitle; }
+  if (many) { $('name').textContent = mv.name; $('about').textContent = mv.about; if (mv.entryTitle) $('entry').title = mv.entryTitle; }
   for (const f of ['from', 'to']) { $(f).min = m.number(0); $(f).max = m.number(bars.length - 1); }
   showBars();
   for (const k in boxes) boxes[k].textContent = '';
   views.solo = createPart(boxes.solo, m.piece);
   views.full = createFullScore(boxes.full, m.doc, view);
-  views.orchestra = createFullScore(boxes.orchestra, m.doc, view, SOLO);
+  views.orchestra = createFullScore(boxes.orchestra, m.doc, view, soloId());
 }
 
 const showBars = () => { $('from').value = m.number(view.first); $('to').value = m.number(view.last); };
@@ -116,9 +122,16 @@ let pos, at, nextBeat;                                     // the place reached,
 // How long the music from one place to another takes, with the holds. Places are in quarter notes.
 const clock = q => m.slow.reduce((t, s) => t + (s.slow - 1) * Math.max(0, Math.min(q, s.to) - s.from), q);
 const secs = (a, b) => (clock(b) - clock(a)) / mv.beat * 60 / num('bpm');
-// The next beat from a place on. Beats are counted from the first full bar.
-const beats = q => { const from = m.bars[1]?.start ?? 0; return from + Math.ceil((q - from) / mv.beat - EPS) * mv.beat; };
-const end = () => m.bars[view.last].start + m.bars[view.last].len;
+// Where the beats of a bar are counted from: its start, or for an upbeat, where a full bar would start.
+const downbeat = b => b.len < b.meter - EPS && (b === m.bars[0] || b.len <= b.meter / 2 + EPS) ? b.start + b.len - b.meter : b.start;
+// The next beat from a place on.
+function beats(q) {
+  const i = m.bars.findLastIndex(b => b.start <= q + EPS), b = m.bars[i], from = downbeat(b), next = from + Math.ceil((q - from) / mv.beat - EPS) * mv.beat;
+  return next < b.start + b.len - EPS || !m.bars[i + 1] ? next : beats(m.bars[i + 1].start);
+}
+// Where playing stops: the end of the chosen bars, or the Fine after a D.C. or D.S.
+let fine = 0;
+const end = () => fine || m.bars[view.last].start + m.bars[view.last].len;
 const heard = n => n.section !== 'bassoon' || $('hear').value === 'both';
 // Go to a place. Notes that began before it and are still sounding come in there.
 function seek(q, t) {
@@ -132,25 +145,27 @@ const play = (n, t, from) => playNote(n.section, n, t, secs(from, Math.min(Math.
 let taken = new Set(), fresh;
 function jump() {
   if (fresh) { fresh = false; return; }
+  if (fine) return;
   for (const j of jumps(m.bars, $('repeats')?.checked, view.first, view.last)) {
     if (Math.abs(j.from - pos) > EPS) continue;
     if (j.to < j.from ? taken.has(j.from) : j.after && !taken.has(j.after)) continue;
     if (j.to < j.from) taken.add(j.from);
+    if (j.fine) fine = j.fine;
     return j;
   }
 }
-function start(q, t) { taken = new Set(); fresh = true; seek(q, t); }
+function start(q, t) { taken = new Set(); fine = 0; fresh = true; seek(q, t); }
 function step() {
-  const t = tr.nextT, stop = end(), { notes, bars } = m, j = jump();
+  const t = tr.nextT, { notes, bars } = m, j = jump(), stop = end();
   if (j) seek(j.to, t);
   else if (pos >= stop - EPS) {
     if (!$('loop').checked) { tr.queue.push({ t, end: true }); return false; }
     start(bars[view.first].start, t); fresh = false;
   }
   tr.queue.push({ t, q: pos });
-  if (nextBeat <= pos + EPS) { tick(t, bars.some(b => Math.abs(b.start - pos) < EPS)); nextBeat += mv.beat; }
+  if (nextBeat <= pos + EPS) { tick(t, bars.some(b => Math.abs(downbeat(b) - pos) < EPS)); nextBeat = beats(pos + .001); }
   for (; at < notes.length && notes[at].at <= pos + EPS; at++) if (heard(notes[at])) play(notes[at], t, notes[at].at);
-  const to = Math.min(stop, nextBeat, notes[at]?.at ?? Infinity);
+  const to = Math.min(stop, nextBeat, notes[at]?.at ?? Infinity, bars.find(b => b.start > pos + EPS)?.start ?? Infinity);
   tr.nextT += secs(pos, to); pos = to;
 }
 const tr = createTransport({
@@ -158,6 +173,7 @@ const tr = createTransport({
   begin() {
     score().startFollowing(); score().follow(view.start);
     if (mv.countIn && !view.start) for (let k = 0; k < mv.countIn; k++) { tick(tr.nextT, !k, true); tr.nextT += 60 / num('bpm'); }
+    if ($('count')?.checked) countIn();
     start(view.start, tr.nextT);
   },
   show(e) {
@@ -167,6 +183,12 @@ const tr = createTransport({
   ended() { shown = -1; score().light(-1); },
 });
 let shown = -1;
+// A bar of clicks, and the beats of the bar that come before the start.
+function countIn() {
+  const b = m.bars.findLast(b => b.start <= view.start + EPS), beat = 60 / num('bpm'), bar = Math.round(b.meter / mv.beat), before = bar + (view.start - downbeat(b)) / mv.beat;
+  for (let k = 0; k < before - EPS; k++) tick(tr.nextT + k * beat, k % bar === 0, true);
+  tr.nextT += before * beat;
+}
 // After a change to the chosen bars or the start: carry on from the new place if playing.
 function moved() {
   score().shade(); save();
@@ -202,10 +224,10 @@ for (const k in boxes) boxes[k].addEventListener('click', e => {
 });
 $('more').addEventListener('click', () => { const o = $('set').hidden; $('set').hidden = !o; $('more').setAttribute('aria-expanded', o); });
 bindControls(FIELDS, async f => {
-  if (f === 'movement') {
+  if (f === 'movement' || f === 'player') {
     const old = which;
     save();
-    try { await turnTo(+$('movement').value); } catch { $('movement').value = old; return; }
+    try { await turnTo(+($('movement')?.value || 0)); } catch { if (many) $('movement').value = old; return; }
     save(); await draw();
     scrollTo(0, 0); score().follow(view.start, true);
     return;

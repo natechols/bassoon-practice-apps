@@ -113,9 +113,12 @@ function makeBar(bar, sig, clefAt) {
   for (const v of notes) {
     const n = v.data, below = v.getStemDirection?.() > 0;
     if (n.stac || n.accent) {
-      if (n.stac) v.addModifier(new VF.Articulation('a.').setPosition(below ? 4 : 3), 0);
+      if (n.stac) v.addModifier(new VF.Articulation(n.wedge ? 'av' : 'a.').setPosition(below ? 4 : 3), 0);
       if (n.accent && !n.stem) v.addModifier(new VF.Articulation('a>').setPosition(3), 0);
     }
+    if (n.tenuto) v.addModifier(new VF.Articulation('a-').setPosition(below ? 4 : 3), 0);
+    if (n.tremolo) v.addModifier(new VF.Tremolo(n.tremolo), 0);
+    if (n.prall) v.addModifier(new VF.Ornament('mordent'), 0);
     if (n.trill) v.addModifier(new VF.Ornament('tr'), 0);
     if (n.turn) v.addModifier(n.lowered ? new VF.Ornament('turn').setLowerAccidental('n') : new VF.Ornament('turn'), 0);
     if (n.hold) v.addModifier(new VF.Articulation('a@a').setPosition(3), 0);
@@ -199,7 +202,7 @@ function render(extra) {
   rows.forEach((row, ri) => {
     const played = row.bars.flatMap(m => m.notes).filter(v => !v.data.rest);
     const hi = Math.max(0, ...played.map(v => height(v.data, shownClef(v.data)))), lo = Math.min(-8, ...played.map(v => height(v.data, shownClef(v.data))));
-    const lift = row.bars.some(m => m.bar.ending || m.bar.heading) ? 22 : 0, top = y + 40 + hi * 5 + lift + (extra?.[ri] || 0), floor = top + 40;         // top and bottom staff lines
+    const lift = row.bars.some(m => m.bar.ending || m.bar.heading || m.bar.sign || m.bar.segno) ? 22 : 0, top = y + 40 + hi * 5 + lift + (extra?.[ri] || 0), floor = top + 40;         // top and bottom staff lines
     const spare = W - 2 - row.used, room = row.bars.reduce((t, m) => t + m.need, 0), lastRow = ri === rows.length - 1;
     const grow = lastRow && spare > room * .5 ? 1.25 : 1 + spare / room;
     let x = 1;
@@ -211,7 +214,7 @@ function render(extra) {
       if (m.bar.time) st.addTimeSignature(m.bar.time);
       const idx = bars.indexOf(m.bar), after = made[idx + 1];
       if (after && after.start !== m.clefOut) st.addEndClef(after.start, 'small');
-      if (!after) st.setEndBarType(VF.Barline.type.END);
+      if (!after || m.bar.fine) st.setEndBarType(VF.Barline.type.END);
       if (m.bar.repeat) st.setBegBarType(VF.Barline.type.REPEAT_BEGIN);
       if (m.bar.again) st.setEndBarType(VF.Barline.type.REPEAT_END);
       else if (after?.bar.sig !== undefined && after.bar.sig !== m.bar.sig) st.setEndBarType(VF.Barline.type.DOUBLE);
@@ -232,6 +235,9 @@ function render(extra) {
         if (from) svgEl('text', { class: 'text', x: a + 5, y: h + 13 }, svg).textContent = m.bar.ending + '.';
       }
       if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.bar.heading ? 22 : m.tups[0]?.show ? 16 : 0) }, svg).textContent = m.bar.text;
+      if (m.bar.segno) svgEl('text', { class: 'segno', x: x + (i ? 4 : row.head - 22), y: top - 20 - hi * 5 }, svg).textContent = '\uE047';
+      if (m.bar.sign) svgEl('text', { class: 'text', x: x + width - 4, y: top - 24 - hi * 5, 'text-anchor': 'end' }, svg).textContent = m.bar.sign;
+      for (const v of m.notes) if (v.data.caesura) svgEl('text', { class: 'segno', x: v.getAbsoluteX() + 16, y: top + 1 }, svg).textContent = '\uE4D1';
       for (const v of m.notes) {
         const el = v.getSVGElement?.(), X = v.getAbsoluteX();
         all.push(v); drawn.push({ el, x: X, row: ri, n: v.data });

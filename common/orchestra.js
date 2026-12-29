@@ -91,6 +91,10 @@ export function playNote(section, n, t, sec, late) {
     // Start on the upper note and end on the main one.
     const count = Math.max(2, Math.round(sec / .085 / 2) * 2), step = sec / count;
     for (let k = 0; k < count; k++) sound(section, n, k % 2 ? n.midi : n.trill, t + k * step, step, k ? true : n.joined, k < count - 1 || n.into);
+  } else if (n.prall && !late && sec > .15) {
+    // The note, the one above, and back.
+    const u = Math.min(.075, sec / 4);
+    sound(section, n, n.midi, t, u, n.joined, true); sound(section, n, n.prall, t + u, u, true, true); sound(section, n, n.midi, t + 2 * u, sec - 2 * u, true, n.into);
   } else sound(section, n, n.midi, t, sec, n.joined && !late, n.into);
 }
 function sound(section, n, midi, t, sec, joined, into) {

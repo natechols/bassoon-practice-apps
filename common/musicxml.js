@@ -21,6 +21,9 @@ export function jumps(bars, repeats, first, last) {
     if (one >= 0 && bars[i + 1] && i < last && one > first) out.push({ from: bars[one].start, to: bars[i + 1].start, after: back && end(b) });
     open = i + 1;
   });
+  // D.C. or D.S. al Fine: back to the start or the sign, and then on to the Fine without repeats.
+  const back = bars.findIndex(b => b.back), sign = bars[back]?.back === 'sign' ? bars.findIndex(b => b.segno) : 0, fine = bars.findIndex(b => b.fine);
+  if (back >= 0 && fine >= 0 && first <= sign && back <= last) out.push({ from: end(bars[back]), to: bars[sign].start, fine: end(bars[fine]) });
   return out;
 }
 
@@ -45,6 +48,13 @@ function readPart(part) {
         transpose = +(text(el, 'transpose chromatic') ?? transpose);
         if (el.querySelector('clef')) clef = text(el, 'clef line') === '4' && text(el, 'clef sign') === 'C' ? 'tenor' : 'bass';
       } else if (el.tagName === 'direction') {
+        const sound = el.querySelector('sound'), form = ['segno', 'fine', 'dacapo', 'dalsegno'].find(a => sound?.hasAttribute(a));
+        if (form) {
+          // Signs of form belong to the bar they stand in.
+          if (form === 'segno' || form === 'fine') info[form] = true; else info.back = form === 'dacapo' ? 'start' : 'sign';
+          if (form !== 'segno') info.sign = text(el, 'words');
+          continue;
+        }
         const mark = text(el, 'other-dynamics') || el.querySelector('dynamics > *')?.tagName, words = text(el, 'words'), wedge = el.querySelector('wedge')?.getAttribute('type');
         if (mark) dynamics.push({ at, mark });
         if (wedge) dynamics.push({ at, mark: wedge });
@@ -76,10 +86,10 @@ function readPart(part) {
         if (has('chord')) { chord.tones.push(tone); continue; }
         const type = text(el, 'type');
         chord = { bar, voice: text(el, 'voice') || '1', at, clef, len: span, grace: has('grace'), slash: has('grace[slash=yes]'), value: VALUES[type] || 1, dot: el.querySelectorAll('dot').length, rest: !tone, tones: tone ? [tone] : [],
-          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
-          trill: has('trill-mark'), turn: has('turn'), lowered: text(el, 'accidental-mark'), hold: has('fermata'),
+          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato') || has('staccatissimo'), wedge: has('staccatissimo'), tenuto: has('tenuto'), caesura: has('caesura'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
+          trill: has('trill-mark'), prall: has('inverted-mordent'), turn: has('turn'), lowered: text(el, 'accidental-mark'), hold: has('fermata'),
           tremolo: +(text(el, 'tremolo') || 0), beam: { begin: 1, end: 2 }[text(el, 'beam')] || 0 };
-        if (chord.trill || chord.turn) chord.upper = next(tone, 1, altered, sig) + transpose;
+        if (chord.trill || chord.turn || chord.prall) chord.upper = next(tone, 1, altered, sig) + transpose;
         if (chord.turn) chord.lower = next(tone, -1, chord.lowered === 'natural' ? null : altered, sig) + transpose;
         (voices[chord.voice] ??= []).push(chord);
         (info.voices ??= new Set()).add(chord.voice);
@@ -87,7 +97,7 @@ function readPart(part) {
       }
     }
     if (ending) info.ending = ending;
-    bars.push({ ...info, len: end > start ? end - start : meter, sig, time });
+    bars.push({ ...info, len: end > start ? end - start : meter, meter, sig, time });
     start += bars.at(-1).len;
   }
   return { id: part.id, bars, voices, dynamics, players, tempos, marks, pedals };
@@ -113,7 +123,7 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
     if (n.open) slurred = true;
     return { ...n, ...n.tones[0], drawn: n.value, joined, marks: n.grace ? [] : marks.filter(m => Math.abs(m.at - n.at) < EPS) };
   });
-  const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, repeat: b.repeat, again: b.again, ending: b.ending, time: i && b.time !== bars[i - 1].time ? b.time : '',
+  const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, repeat: b.repeat, again: b.again, ending: b.ending, segno: b.segno, fine: b.fine, sign: b.sign, time: i && b.time !== bars[i - 1].time ? b.time : '',
     text: b.words.find(w => w === 'SOLO' || w === 'TUTTI') || b.heading, heading: b.heading, notes: notes.filter(n => n.bar === i) }));
   // A short first bar is an upbeat, numbered 0.
   const count = bars[1] && bars[0].len < bars[1].len - EPS ? 0 : 1;
@@ -125,7 +135,7 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
 //   bar, voice  where it is written
 //   joined  whether it is slurred to the note before; into: to the note after
 //   ring    the place where the pedal comes up, for a note played on a piano with the pedal down
-//   stac, trill (the MIDI number of its upper note) and fades, for a forte-piano that dies away
+//   stac, trill and prall, a short trill (each the MIDI number of its upper note), and fades, for a forte-piano that dies away
 export function perform({ voices, dynamics, pedals }) {
   const out = [];
   for (const line of Object.values(voices)) {
@@ -177,7 +187,7 @@ export function perform({ voices, dynamics, pedals }) {
     return n.tones.map(tone => {
       const held = tone.tied && ties[tone.midi];
       delete ties[tone.midi];
-      const e = held || { at, len: 0, midi: tone.midi, bar: n.bar, voice: n.voice, ...loud, joined: joined && !again, stac: n.stac, trill: n.trill && tone === n.tones[0] ? n.upper : 0 };
+      const e = held || { at, len: 0, midi: tone.midi, bar: n.bar, voice: n.voice, ...loud, joined: joined && !again, stac: n.stac, trill: n.trill && tone === n.tones[0] ? n.upper : 0, prall: n.prall && tone === n.tones[0] ? n.upper : 0 };
       e.len += len; e.into = into;
       const pedal = pedals.find(p => p.at <= at + EPS && p.until > at + EPS);
       if (pedal) e.ring = pedal.until;

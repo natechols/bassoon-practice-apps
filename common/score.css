@@ -13,6 +13,7 @@ h2{font-size:clamp(32px,5.5vw,50px)}
 .score .stem{fill:none;stroke:currentColor;stroke-width:1.4}
 .score .num{font:italic 12px var(--serif);fill:var(--soft);stroke:none}
 .score .text{font:italic 14px var(--serif);fill:var(--ink);stroke:none}.score .loud{font-weight:700;font-size:16px}
+.score .segno{font:24px Bravura;fill:var(--ink);stroke:none}
 .score .ending{fill:none;stroke:currentColor;stroke-width:1}
 .score .start{fill:var(--hot);stroke:none}
 
