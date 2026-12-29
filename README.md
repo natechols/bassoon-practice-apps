@@ -148,6 +148,8 @@ same license. These things were changed:
 - In bar 58 of the first movement, a forte in brackets was added to the violins and cellos, which
   otherwise have no mark after their *pp* in bar 53.
 - The words SOLO and TUTTI were added, and some courtesy accidentals. Bowings were left out.
+- The bassoon's notes in the tuttis are small, because they mostly double the bass and are optional. The note that
+  each solo ends on, which is also the first note of the tutti, is full size.
 - The harpsichord part (Cembalo) was added.
 
 ## Files
