@@ -6,6 +6,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `herzberg/`: Norman Herzberg's full-range scale patterns in eight articulations
 - `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
 - `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
+- `weber/`: a play-along for the whole of Weber's Bassoon Concerto, Op. 75
 
 Each shows the notes on screen, plays them and highlights the current one.
 
@@ -97,13 +98,37 @@ E natural. A single small note is played on the beat at its written length, up t
 half of the note it leads to. Trills start on the upper note. The ossia in bar 70 is shown only in
 the full score, and isn't played.
 
+## Weber concerto play-along
+
+`weber/` plays all three movements of the Bassoon Concerto in F, Op. 75 (596 bars), with the full
+orchestra: flutes, oboes, bassoons, horns, trumpets, timpani and strings. It works like the Mozart
+play-along, with a menu to choose the movement. The bars and the tempo are remembered for each one.
+
+- The first movement starts at bar 38, three bars before the solo, and the Adagio at bar 1, four bars
+  before it. The solo opens the Rondo, so four clicks come first there.
+- It starts at 116 quarter notes a minute in the outer movements and 46 eighth notes in the Adagio.
+  The score gives no numbers, so these are only suggestions.
+- The orchestra waits at fermatas and through the cadenza in bars 60 and 61 of the Adagio, which
+  plays at one and a half times the tempo. It slows for the *poco ritenuto* in bars 122 to 124 of
+  the Rondo.
+
+The notes were transcribed from the
+[Breitkopf & Härtel score on IMSLP](https://imslp.org/wiki/Special:ReverseLookup/799584) (Orchester-Bibliothek
+4867) and compared with a separate machine reading of the same pages; where the two differed, the
+print was checked again. The horns' bass clef passage in bars 149 to 152 of the
+Rondo is meant an octave higher than it looks, as was usual then, and is written that way here.
+Hairpins are shown only in the full score.
+
+`musicxml/weber-op75-musicxml.zip` holds the three movements as MusicXML, the same files that the
+app uses.
+
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`: one folder per app, with its page, the styles only it uses and
-  its `app.js`. `herzberg/patterns.js` works out the patterns, and
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`: one folder per app, with its page, the styles only it
+  uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  In `mozart/`, `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it.
+  `mozart/` and `weber/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -113,17 +138,20 @@ the full score, and isn't played.
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
+  - `playalong.js`: the page of a play-along with orchestra, for `mozart/` and `weber/`;
+    `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
 - `orchestra/`: the notes of each orchestral instrument in one MP3 file, and `samples.js`, which
   says where each note is
-- `musicxml/`: the Milde studies as MusicXML files
+- `musicxml/`: the Milde studies and the Weber concerto as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;
   `tools/make_orchestra.py` does the same for `orchestra/`
 
 To add an app, make a folder with an `index.html` that loads `../common/style.css`, VexFlow and its
 own `app.js` as a module. An app that shows written-out music can hand its notes to `score.js` and
-`player.js`, as `herzberg/app.js` does.
+`player.js`, as `herzberg/app.js` does. A play-along with orchestra needs only a MusicXML score and a
+short `app.js` like the one in `weber/`.
 
 ## Sample credits
 
