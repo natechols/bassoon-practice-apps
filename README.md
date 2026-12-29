@@ -104,7 +104,7 @@ the full score, and isn't played.
 orchestra: flutes, oboes, bassoons, horns, trumpets, timpani and strings. It works like the Mozart
 play-along, with a menu to choose the movement. The bars and the tempo are remembered for each one.
 
-- The first movement starts at bar 38, three bars before the solo, and the Adagio at bar 1, four bars
+- The first movement starts at bar 39, two bars before the solo, and the Adagio at bar 1, four bars
   before it. The solo opens the Rondo, so four clicks come first there.
 - It starts at 116 quarter notes a minute in the outer movements and 46 eighth notes in the Adagio.
   The score gives no numbers, so these are only suggestions.
