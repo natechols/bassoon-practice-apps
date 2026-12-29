@@ -63,7 +63,7 @@ function readPart(part) {
         if (pedal === 'start') pedals.push({ at, until: Infinity });
         if (pedal === 'stop' && pedals.length) pedals.at(-1).until = at;
         if (/^(cresc|dim|dimin)\.$/.test(words)) dynamics.push({ at, mark: words.slice(0, -1) });
-        else if (words) info.words.push(words);
+        else if (words) info.words.push({ at, words });
         // The heading and the words SOLO and TUTTI are printed elsewhere.
         const heading = /^(SOLO|TUTTI)$/.test(words) || el.querySelector('words[font-weight=bold]');
         if (heading && bar && !/^(SOLO|TUTTI)$/.test(words)) info.heading = words;
@@ -85,7 +85,7 @@ function readPart(part) {
         }
         if (has('chord')) { chord.tones.push(tone); continue; }
         const type = text(el, 'type');
-        chord = { bar, voice: text(el, 'voice') || '1', at, clef, len: span, grace: has('grace'), slash: has('grace[slash=yes]'), value: VALUES[type] || 1, dot: el.querySelectorAll('dot').length, rest: !tone, tones: tone ? [tone] : [],
+        chord = { bar, voice: text(el, 'voice') || '1', at, clef, len: span, grace: has('grace'), cue: has('type[size=cue]'), slash: has('grace[slash=yes]'), value: VALUES[type] || 1, dot: el.querySelectorAll('dot').length, rest: !tone, tones: tone ? [tone] : [],
           open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato') || has('staccatissimo'), wedge: has('staccatissimo'), tenuto: has('tenuto'), caesura: has('caesura'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
           trill: has('trill-mark'), prall: has('inverted-mordent'), turn: has('turn'), lowered: text(el, 'accidental-mark'), hold: has('fermata'),
           tremolo: +(text(el, 'tremolo') || 0), beam: { begin: 1, end: 2 }[text(el, 'beam')] || 0 };
@@ -124,7 +124,7 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
     return { ...n, ...n.tones[0], drawn: n.value, joined, marks: n.grace ? [] : marks.filter(m => Math.abs(m.at - n.at) < EPS) };
   });
   const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, repeat: b.repeat, again: b.again, ending: b.ending, segno: b.segno, fine: b.fine, sign: b.sign, time: i && b.time !== bars[i - 1].time ? b.time : '',
-    text: b.words.find(w => w === 'SOLO' || w === 'TUTTI') || b.heading, heading: b.heading, notes: notes.filter(n => n.bar === i) }));
+    title: b.words.find(w => /^(SOLO|TUTTI)$/.test(w.words)) || (b.heading && { at: b.start, words: b.heading }), heading: b.heading, notes: notes.filter(n => n.bar === i) }));
   // A short first bar is an upbeat, numbered 0.
   const count = bars[1] && bars[0].len < bars[1].len - EPS ? 0 : 1;
   return { time, bars: shown, notes, barLen: bars[1 - count].len, beat, count };

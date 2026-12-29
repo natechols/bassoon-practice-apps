@@ -4,7 +4,8 @@ import { ctx, startVoice, endVoice } from './sound.js';
 import { LEAD, SAMPLES } from '../orchestra/samples.js';
 
 // Each section: its samples, how loud, where it sits from left (-1) to right (1), how far below the
-// written notes it plays, and alt, which gives a section of its own sound when two share samples.
+// written notes it plays, and alt, which gives a section of its own sound when two share samples. slider is
+// the id of a volume control of its own, on pages that have one.
 const SECTIONS = {
   flutes: { from: 'flutes', gain: .42, pan: -.15 },
   oboes: { from: 'oboes', gain: .42, pan: -.1 },
@@ -18,6 +19,7 @@ const SECTIONS = {
   cellos: { from: 'cellos', gain: .85, pan: .45 },
   basses: { from: 'basses', gain: .7, pan: .55, down: 12 },
   piano: { from: 'piano', gain: 1, pan: 0 },
+  harpsichord: { from: 'harpsichord', gain: .3, pan: 0, slider: 'keys' },
 };
 const WINDS = ['flutes', 'oboes', 'bassoons', 'horns', 'trumpets'];
 const sounds = {};                                         // sounds[instrument]: its samples, ready to play
@@ -62,7 +64,9 @@ function build() {
   const limit = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 8, attack: .004, release: .2 });
   const hall = new ConvolverNode(ctx, { buffer: echo() }), wet = new GainNode(ctx, { gain: .22 });
   bus.connect(limit).connect(ctx.destination); bus.connect(hall).connect(wet).connect(limit);
-  for (const s of Object.values(SECTIONS)) { s.out = new StereoPannerNode(ctx, { pan: s.pan }); s.out.connect(bus); }
+  for (const s of Object.values(SECTIONS)) {
+    s.out = new StereoPannerNode(ctx, { pan: s.pan }); s.volume = ctx.createGain(); s.out.connect(s.volume).connect(bus);
+  }
   orchestraVolume();
 }
 function echo() {
@@ -80,6 +84,7 @@ function echo() {
 }
 export function orchestraVolume() {
   bus?.gain.setTargetAtTime(($('orch').value / 100) ** 2 * 1.4, ctx.currentTime, .02);
+  for (const s of Object.values(SECTIONS)) if (s.slider && $(s.slider)) s.volume?.gain.setTargetAtTime(($(s.slider).value / 80) ** 2, ctx.currentTime, .02);
 }
 
 const XF = .05;                                            // slurred notes crossfade
@@ -107,6 +112,7 @@ function sound(section, n, midi, t, sec, joined, into) {
   }
   if (section === 'timpani') { strike(n, midi, t, sec); return; }
   if (section === 'piano') { hammer(n, midi, t, sec); return; }
+  if (section === 'harpsichord') { press(n, midi, t, sec); return; }
   if (n.pizz) { pluck(section, n, midi, t); return; }
   const s = SECTIONS[section], solo = WINDS.includes(s.from), low = midi - (s.down || 0);
   const short = !solo && !joined && !into && (n.stac || sec < .3);
@@ -130,6 +136,12 @@ function hammer(n, midi, t, sec) {
   const s = SECTIONS.piano, b = pick(s, 'struck', n.level > .6 ? 'f' : 'p', midi);
   const v = startVoice(midi, Math.max(ctx.currentTime, t - LEAD), .005, s.gain * n.level, { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
   endVoice(v, t + (n.ring || !n.stac ? sec : Math.min(.3, sec * .6)), n.ring ? .3 : .12);
+}
+// A harpsichord string dies away by itself, and is damped when the key comes up. It has one loudness.
+function press(n, midi, t, sec) {
+  const s = SECTIONS.harpsichord, b = pick(s, 'keys', 'f', midi), at = Math.max(ctx.currentTime, t - LEAD);
+  const v = startVoice(midi, at, .005, s.gain, { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
+  endVoice(v, Math.max(at + .01, t + Math.min(2.7, sec) - .03), .09);
 }
 // A plucked note rings for as long as the string does, whatever its written length.
 function pluck(section, n, midi, t) {

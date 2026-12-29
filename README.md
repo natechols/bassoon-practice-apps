@@ -7,12 +7,13 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
 - `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
 - `weber/`: a play-along for the whole of Weber's Bassoon Concerto, Op. 75
+- `vivaldi/`: a play-along for the whole of Vivaldi's Bassoon Concerto in D minor, RV 481
 - `ozi/`: a play-along for Ozi's Six Duets for Two Bassoons, as either player
 - `weissenborn/`: a play-along for Weissenborn's Capriccio, Op. 14, with piano
 
 Each shows the notes on screen, plays them and highlights the current one.
 
-Written by Claude Opus 5.6, but I take sole responsibility for any errors or omissions.  This work is in the public domain except for the sound samples and fonts as noted below.
+Written by Claude Opus 5.6, but I take sole responsibility for any errors or omissions.  This work is in the public domain except for the sound samples, the fonts and the Vivaldi score, as noted below.
 
 ## Run it
 
@@ -124,6 +125,35 @@ Hairpins are shown only in the full score.
 `musicxml/weber-op75-musicxml.zip` holds the three movements as MusicXML, the same files that the
 app uses.
 
+## Vivaldi concerto play-along
+
+`vivaldi/` plays all three movements of the Bassoon Concerto in D minor, RV 481 (244 bars), with
+strings (violins, violas, cellos and basses) and a harpsichord. It works like the Weber play-along.
+
+- Each movement starts two bars before the solo: at bar 14, bar 8 and bar 17. The Larghetto begins
+  with an upbeat, which is bar 0.
+- It starts at 104, 44 and 138 quarter notes a minute. The score gives no numbers, so these are only
+  suggestions.
+- Settings has a volume for the harpsichord, which can be turned down to nothing.
+
+The edition has no harpsichord part. Claude worked out the one here from the bass and the harmony: the
+left hand plays the cello part, and the right hand plain three-note chords, mostly where the bass plays
+and not where everyone is in unison. A player would do more with it.
+
+The score is by Rutger Hofman, © 2016, licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It was converted to MusicXML from his LilyPond
+files [on IMSLP](https://imslp.org/wiki/Bassoon_Concerto_in_D_minor,_RV_481_(Vivaldi,_Antonio)) (408181). The files in
+`vivaldi/` ending in `.xml` and `musicxml/vivaldi-rv481-musicxml.zip` are adapted from that score and are under the
+same license. These things were changed:
+
+- In bar 88 of the last movement, the bassoon's B natural is B flat, as in the violins and violas of that bar.
+- In bar 58 of the first movement, a forte in brackets was added to the violins and cellos, which
+  otherwise have no mark after their *pp* in bar 53.
+- The words SOLO and TUTTI were added, and some courtesy accidentals. Bowings were left out.
+- The bassoon's notes in the tuttis are small, because they mostly double the bass and are optional. The note that
+  each solo ends on, which is also the first note of the tutti, is full size.
+- The harpsichord part (Cembalo) was added.
+
 ## Ozi duets play-along
 
 `ozi/` plays all twelve movements of Étienne Ozi's Six Duets for Two Bassoons. *You play* chooses the
@@ -174,10 +204,10 @@ are shown only in the full score. `weissenborn/capriccio.xml` can also be opened
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `ozi/`, `weissenborn/`: one folder per app, with its page, the styles only it
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `weissenborn/`: one folder per app, with its page, the styles only it
   uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  `mozart/`, `weber/`, `ozi/` and `weissenborn/` hold their scores as MusicXML.
+  `mozart/`, `weber/`, `vivaldi/`, `ozi/` and `weissenborn/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -187,13 +217,13 @@ are shown only in the full score. `weissenborn/capriccio.xml` can also be opened
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
-  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `ozi/` and `weissenborn/`;
+  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `vivaldi/`, `ozi/` and `weissenborn/`;
     `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
 - `orchestra/`: the notes of each orchestral instrument, and of a piano, in one MP3 file each, and `samples.js`, which
   says where each note is
-- `musicxml/`: the Milde studies, the Weber concerto and the Ozi duets as MusicXML files
+- `musicxml/`: the Milde studies, the Weber and Vivaldi concertos and the Ozi duets as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;
   `tools/make_orchestra.py` does the same for `orchestra/`
 
@@ -212,7 +242,9 @@ up from G5.
 
 The files in `orchestra/` are adapted from
 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, which is
-in the public domain (CC0). They have been trimmed, tuned and levelled.
+in the public domain (CC0). The harpsichord, an Italian one, is from the same maker's
+[Versilian Community Sample Library](https://github.com/sgossner/VCSL), also CC0. They have been
+trimmed, tuned and levelled.
 
 ## Font credits
 

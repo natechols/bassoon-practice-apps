@@ -84,7 +84,7 @@ function makeBar(bar, sig, clefAt) {
     if (n.rest) { opts.duration += 'r'; opts.alignCenter = bar.notes.length === 1; } else opts.autoStem = true;
     const dots = +n.dot || 0;
     if (dots) opts.dots = dots;
-    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: String(n.drawn || 16), slash: n.slash }) : new VF.StaveNote(opts);
+    const v = n.grace ? new VF.GraceNote({ ...opts, autoStem: false, stemDirection: 1, duration: String(n.drawn || 16), slash: n.slash }) : n.cue ? new VF.GraceNote(opts) : new VF.StaveNote(opts);
     for (let k = 0; k < dots; k++) VF.Dot.buildAndAttach([v], { all: true });
     if (marks[i]) v.addModifier(new VF.Accidental(marks[i]), 0);
     v.data = n; notes.push(v);
@@ -108,7 +108,9 @@ function makeBar(bar, sig, clefAt) {
     // Beam in the direction that suits the note farthest from the middle line.
     const mid = n => height(n.data, shownClef(n.data)) + 4, far = g.reduce((a, b) => Math.abs(mid(b)) > Math.abs(mid(a)) ? b : a);
     for (const n of g) if (!n.data.rest) n.setStemDirection(g[0].data.grace || mid(far) < 0 ? 1 : -1);
-    return new VF.Beam(g);
+    const beam = new VF.Beam(g);
+    if (g.at(-1).data.cue) beam.renderOptions.beamWidth = 3.5;
+    return beam;
   });
   for (const v of notes) {
     const n = v.data, below = v.getStemDirection?.() > 0;
@@ -234,7 +236,9 @@ function render(extra) {
         svgEl('path', { class: 'ending', d: `M${a} ${from ? h + 11 : h}V${h}H${to ? z : z + 6}${to && m.bar.again ? 'v11' : ''}` }, svg);
         if (from) svgEl('text', { class: 'text', x: a + 5, y: h + 13 }, svg).textContent = m.bar.ending + '.';
       }
-      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.bar.heading ? 22 : m.tups[0]?.show ? 16 : 0) }, svg).textContent = m.bar.text;
+      // SOLO over a pickup ends near its note, clear of the next bar's number.
+      const title = m.bar.title, first = title && m.notes.find(v => v.data.at > title.at - 1e-6 && !v.data.grace);
+      if (title) svgEl('text', { class: 'text', x: first !== m.notes[0] ? first.getAbsoluteX() - (title.words === 'SOLO' ? 26 : 4) : i ? first.getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.bar.heading ? 22 : m.tups[0]?.show ? 16 : 0) }, svg).textContent = title.words;
       if (m.bar.segno) svgEl('text', { class: 'segno', x: x + (i ? 4 : row.head - 22), y: top - 20 - hi * 5 }, svg).textContent = '\uE047';
       if (m.bar.sign) svgEl('text', { class: 'text', x: x + width - 4, y: top - 24 - hi * 5, 'text-anchor': 'end' }, svg).textContent = m.bar.sign;
       for (const v of m.notes) if (v.data.caesura) svgEl('text', { class: 'segno', x: v.getAbsoluteX() + 16, y: top + 1 }, svg).textContent = '\uE4D1';

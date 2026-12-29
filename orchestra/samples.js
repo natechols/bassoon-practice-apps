@@ -1,5 +1,5 @@
 // Where each note is in the MP3 files here. Written by tools/make_orchestra.py.
-// Each row: kind (long, short, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
+// Each row: kind (long, short, keys, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
 export const LEAD = 0.05; // how far into each note its attack comes, in seconds
 export const SAMPLES = {
   violins: [
@@ -450,5 +450,32 @@ export const SAMPLES = {
     ["struck", "p", 89, 128.9, 2.5],
     ["struck", "p", 93, 131.55, 2.5],
     ["struck", "p", 97, 134.2, 2.5],
+  ],
+  harpsichord: [
+    ["keys", "f", 35, 0.15, 3.0],
+    ["keys", "f", 37, 3.3, 3.0],
+    ["keys", "f", 39, 6.45, 3.0],
+    ["keys", "f", 40, 9.6, 3.0],
+    ["keys", "f", 42, 12.75, 3.0],
+    ["keys", "f", 44, 15.9, 3.0],
+    ["keys", "f", 46, 19.05, 3.0],
+    ["keys", "f", 47, 22.2, 3.0],
+    ["keys", "f", 49, 25.35, 3.0],
+    ["keys", "f", 51, 28.5, 3.0],
+    ["keys", "f", 52, 31.65, 3.0],
+    ["keys", "f", 54, 34.8, 3.0],
+    ["keys", "f", 56, 37.95, 3.0],
+    ["keys", "f", 58, 41.1, 3.0],
+    ["keys", "f", 59, 44.25, 3.0],
+    ["keys", "f", 61, 47.4, 3.0],
+    ["keys", "f", 63, 50.55, 3.0],
+    ["keys", "f", 64, 53.7, 3.0],
+    ["keys", "f", 66, 56.85, 3.0],
+    ["keys", "f", 68, 60.0, 3.0],
+    ["keys", "f", 70, 63.15, 3.0],
+    ["keys", "f", 71, 66.3, 3.0],
+    ["keys", "f", 73, 69.45, 3.0],
+    ["keys", "f", 75, 72.6, 3.0],
+    ["keys", "f", 76, 75.75, 3.0],
   ],
 };
