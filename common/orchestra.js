@@ -1,4 +1,4 @@
-// The sound of the orchestra, and of the bassoon playing with it.
+// The sound of the orchestra or the piano, and of the bassoon playing with it.
 import { $ } from './ui.js';
 import { ctx, startVoice, endVoice } from './sound.js';
 import { LEAD, SAMPLES } from '../orchestra/samples.js';
@@ -17,6 +17,7 @@ const SECTIONS = {
   violas: { from: 'violas', gain: .8, pan: .2 },
   cellos: { from: 'cellos', gain: .85, pan: .45 },
   basses: { from: 'basses', gain: .7, pan: .55, down: 12 },
+  piano: { from: 'piano', gain: 1, pan: 0 },
 };
 const WINDS = ['flutes', 'oboes', 'bassoons', 'horns', 'trumpets'];
 const sounds = {};                                         // sounds[instrument]: its samples, ready to play
@@ -90,6 +91,10 @@ export function playNote(section, n, t, sec, late) {
     // Start on the upper note and end on the main one.
     const count = Math.max(2, Math.round(sec / .085 / 2) * 2), step = sec / count;
     for (let k = 0; k < count; k++) sound(section, n, k % 2 ? n.midi : n.trill, t + k * step, step, k ? true : n.joined, k < count - 1 || n.into);
+  } else if (n.prall && !late && sec > .15) {
+    // The note, the one above, and back.
+    const u = Math.min(.075, sec / 4);
+    sound(section, n, n.midi, t, u, n.joined, true); sound(section, n, n.prall, t + u, u, true, true); sound(section, n, n.midi, t + 2 * u, sec - 2 * u, true, n.into);
   } else sound(section, n, n.midi, t, sec, n.joined && !late, n.into);
 }
 function sound(section, n, midi, t, sec, joined, into) {
@@ -101,6 +106,7 @@ function sound(section, n, midi, t, sec, joined, into) {
     return;
   }
   if (section === 'timpani') { strike(n, midi, t, sec); return; }
+  if (section === 'piano') { hammer(n, midi, t, sec); return; }
   if (n.pizz) { pluck(section, n, midi, t); return; }
   const s = SECTIONS[section], solo = WINDS.includes(s.from), low = midi - (s.down || 0);
   const short = !solo && !joined && !into && (n.stac || sec < .3);
@@ -118,6 +124,12 @@ function strike(n, midi, t, sec) {
   // The quick strokes of a roll overlap, so each is softer.
   const v = startVoice(midi, at, .005, s.gain * n.level * (sec < .13 ? .5 : 1), { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
   endVoice(v, t + Math.min(1.6, Math.max(.35, sec)), .3);
+}
+// A piano note dies away by itself, and is damped when the key comes up, or the pedal if it is down.
+function hammer(n, midi, t, sec) {
+  const s = SECTIONS.piano, b = pick(s, 'struck', n.level > .6 ? 'f' : 'p', midi);
+  const v = startVoice(midi, Math.max(ctx.currentTime, t - LEAD), .005, s.gain * n.level, { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
+  endVoice(v, t + (n.ring || !n.stac ? sec : Math.min(.3, sec * .6)), n.ring ? .3 : .12);
 }
 // A plucked note rings for as long as the string does, whatever its written length.
 function pluck(section, n, midi, t) {

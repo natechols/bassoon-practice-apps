@@ -21,7 +21,7 @@ async function render() {
   }
   const width = box.clientWidth, w = Math.max(width, 760), scale = width < 700 ? 30 : 36;
   if (!width) return;
-  toolkit.setOptions({ scale, pageWidth: Math.round(w * 100 / scale), pageHeight: 60000, adjustPageHeight: true, breaks: 'auto', header: 'none', footer: 'none',
+  toolkit.setOptions({ scale, pageWidth: Math.round(w * 100 / scale), pageHeight: 60000, adjustPageHeight: true, breaks: 'auto', header: 'none', footer: 'none', expandNever: true,
     font: 'Bravura', svgViewBox: true, mnumInterval: 1, pageMarginTop: 60, pageMarginBottom: 40, pageMarginLeft: 60, pageMarginRight: 10, spacingSystem: 14, systemDivider: 'none' });
   toolkit.loadData(xml());
   box.innerHTML = '<div class="pages"></div>';

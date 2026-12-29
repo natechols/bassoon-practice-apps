@@ -113,19 +113,22 @@ function makeBar(bar, sig, clefAt) {
   for (const v of notes) {
     const n = v.data, below = v.getStemDirection?.() > 0;
     if (n.stac || n.accent) {
-      if (n.stac) v.addModifier(new VF.Articulation('a.').setPosition(below ? 4 : 3), 0);
+      if (n.stac) v.addModifier(new VF.Articulation(n.wedge ? 'av' : 'a.').setPosition(below ? 4 : 3), 0);
       if (n.accent && !n.stem) v.addModifier(new VF.Articulation('a>').setPosition(3), 0);
     }
+    if (n.tenuto) v.addModifier(new VF.Articulation('a-').setPosition(below ? 4 : 3), 0);
+    if (n.tremolo) v.addModifier(new VF.Tremolo(n.tremolo), 0);
+    if (n.prall) v.addModifier(new VF.Ornament('mordent'), 0);
     if (n.trill) v.addModifier(new VF.Ornament('tr'), 0);
     if (n.turn) v.addModifier(n.lowered ? new VF.Ornament('turn').setLowerAccidental('n') : new VF.Ornament('turn'), 0);
     if (n.hold) v.addModifier(new VF.Articulation('a@a').setPosition(3), 0);
   }
   // Only the first triplets carry a 3, and those with a quarter note in them.
-  const tups = tuplets.map((t, i) => {
+  const tups = tuplets.filter(t => !t[0].data.tupletHidden).map((t, i) => {
     const count = t[0].data.tuplet;
     if (count) {
       // Groups of three carry a 3 only at the start of the bar.
-      const u = new VF.Tuplet(t, { numNotes: count, notesOccupied: { 3: 2, 5: 4, 6: 4, 11: 8 }[count], bracketed: false, ratioed: false });
+      const u = new VF.Tuplet(t, { numNotes: count, notesOccupied: { 2: 3, 3: 2, 5: 4, 6: 4, 11: 8 }[count], bracketed: false, ratioed: false });
       u.show = count !== 3 || !i;
       return u;
     }
@@ -163,9 +166,9 @@ function render(extra) {
   const W = w < 700 ? Math.max(420, w * 1.25) : Math.max(900, w / 1.12);
   let clef = shownClef(notes[0]);
   const made = bars.map(b => { const m = makeBar(b, b.sig, clef); clef = m.clefOut; return m; });
-  const headOf = (c, first, sig) => {
+  const headOf = (c, first, sig, newTime) => {
     const st = new VF.Stave(0, 0, 100).addClef(c).addKeySignature(key(sig));
-    if (first) st.addTimeSignature(time);
+    if (first || newTime) st.addTimeSignature(newTime || time);
     return st.getNoteStartX();
   };
   // Fill each row with as many bars as sit comfortably, then stretch them to its width.
@@ -175,6 +178,7 @@ function render(extra) {
     // Room for a new key signature, which cancels the old one.
     m.oldSig = i && !explicit() && bars[i - 1].sig !== m.bar.sig ? bars[i - 1].sig : null;
     if (m.oldSig !== null) m.need += 24;
+    if (m.bar.time) m.need += 24;
     if (m.bar.repeat) m.need += 16;
     // A rest needs room beside a change of clef, and more when it is alone in the bar.
     if (made[i + 1] && m.bar.notes.at(-1).rest && shownClef(made[i + 1].bar.notes[0]) !== m.clefOut) m.need += m.notes.length > 1 ? 20 : 34;
@@ -182,13 +186,13 @@ function render(extra) {
     if (m.bar.notes.some(n => !n.rest && label(n))) m.need = Math.max(m.need, m.bar.notes.length * 29 + (made[i + 1] && shownClef(made[i + 1].bar.notes[0]) !== m.clefOut ? 58 : 30));
     if (m.bar.again) m.need += 12;
     const r = rows[rows.length - 1];
-    if (!r || r.used + m.need > W - 2) { const head = headOf(m.start, i === 0, m.bar.sig); rows.push({ used: head + m.need, head, bars: [m] }); }
+    if (!r || r.used + m.need > W - 2) { const head = headOf(m.start, i === 0, m.bar.sig, m.bar.time); rows.push({ used: head + m.need, head, bars: [m] }); }
     else { r.used += m.need; r.bars.push(m); }
   });
   // Don't leave a single short bar alone on the last line.
   const end = rows[rows.length - 1], prev = rows[rows.length - 2];
   if (prev && end.bars.length === 1 && prev.bars.length > 2) {
-    end.bars.unshift(prev.bars.pop()); end.head = headOf(end.bars[0].start, false, end.bars[0].bar.sig);
+    end.bars.unshift(prev.bars.pop()); end.head = headOf(end.bars[0].start, false, end.bars[0].bar.sig, end.bars[0].bar.time);
     prev.used -= end.bars[0].need; end.used = end.head + end.bars.reduce((t, m) => t + m.need, 0);
   }
   const { svg, c } = newPicture(box, W, 100);
@@ -198,7 +202,7 @@ function render(extra) {
   rows.forEach((row, ri) => {
     const played = row.bars.flatMap(m => m.notes).filter(v => !v.data.rest);
     const hi = Math.max(0, ...played.map(v => height(v.data, shownClef(v.data)))), lo = Math.min(-8, ...played.map(v => height(v.data, shownClef(v.data))));
-    const top = y + 40 + hi * 5 + (extra?.[ri] || 0), floor = top + 40;         // top and bottom staff lines
+    const lift = row.bars.some(m => m.bar.ending || m.bar.heading || m.bar.sign || m.bar.segno) ? 22 : 0, top = y + 40 + hi * 5 + lift + (extra?.[ri] || 0), floor = top + 40;         // top and bottom staff lines
     const spare = W - 2 - row.used, room = row.bars.reduce((t, m) => t + m.need, 0), lastRow = ri === rows.length - 1;
     const grow = lastRow && spare > room * .5 ? 1.25 : 1 + spare / room;
     let x = 1;
@@ -207,11 +211,13 @@ function render(extra) {
       st.setY(top - (st.getYForLine(0) - st.getY()));
       if (m.oldSig !== null && i) st.addKeySignature(key(m.bar.sig), key(m.oldSig));
       if (!i) { st.addClef(m.start).addKeySignature(key(m.bar.sig), m.oldSig !== null ? key(m.oldSig) : undefined); if (!ri) st.addTimeSignature(time); }
+      if (m.bar.time) st.addTimeSignature(m.bar.time);
       const idx = bars.indexOf(m.bar), after = made[idx + 1];
       if (after && after.start !== m.clefOut) st.addEndClef(after.start, 'small');
-      if (!after) st.setEndBarType(VF.Barline.type.END);
+      if (!after || m.bar.fine) st.setEndBarType(VF.Barline.type.END);
       if (m.bar.repeat) st.setBegBarType(VF.Barline.type.REPEAT_BEGIN);
       if (m.bar.again) st.setEndBarType(VF.Barline.type.REPEAT_END);
+      else if (after?.bar.sig !== undefined && after.bar.sig !== m.bar.sig) st.setEndBarType(VF.Barline.type.DOUBLE);
       st.setContext(c).draw();
       m.fmt.format([m.voice], Math.max(m.width * .8, st.getNoteEndX() - st.getNoteStartX() - 14));
       m.voice.draw(c, st);
@@ -220,9 +226,18 @@ function render(extra) {
       // The bar number goes above a high note that would run into it.
       const near = m.notes.filter(v => !v.data.rest && v.getAbsoluteX() < x + 24), clear = Math.min(...near.map(v => Math.min(v.getStemExtents().topY, v.getYs()[0] - 8)));
       const numY = top - 8 - (i ? 0 : 6);
-      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: i && clear < numY + 4 ? Math.min(numY, clear - 3) : numY }, back).textContent = idx + 1;
+      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: i && clear < numY + 4 ? Math.min(numY, clear - 3) : numY }, back).textContent = idx + (view.piece.count ?? 1);
       barBoxes[idx] = { x, w: width, row: ri };
-      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 }, svg).textContent = m.bar.text;
+      if (m.bar.ending) {
+        // A bracket over the bars of an ending, closed at the end of all but the last.
+        const from = bars[idx - 1]?.ending !== m.bar.ending, to = bars[idx + 1]?.ending !== m.bar.ending, a = i ? x + 3 : x + row.head - 14, z = x + width - 3, h = top - 38 - hi * 5;
+        svgEl('path', { class: 'ending', d: `M${a} ${from ? h + 11 : h}V${h}H${to ? z : z + 6}${to && m.bar.again ? 'v11' : ''}` }, svg);
+        if (from) svgEl('text', { class: 'text', x: a + 5, y: h + 13 }, svg).textContent = m.bar.ending + '.';
+      }
+      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.bar.heading ? 22 : m.tups[0]?.show ? 16 : 0) }, svg).textContent = m.bar.text;
+      if (m.bar.segno) svgEl('text', { class: 'segno', x: x + (i ? 4 : row.head - 22), y: top - 20 - hi * 5 }, svg).textContent = '\uE047';
+      if (m.bar.sign) svgEl('text', { class: 'text', x: x + width - 4, y: top - 24 - hi * 5, 'text-anchor': 'end' }, svg).textContent = m.bar.sign;
+      for (const v of m.notes) if (v.data.caesura) svgEl('text', { class: 'segno', x: v.getAbsoluteX() + 16, y: top + 1 }, svg).textContent = '\uE4D1';
       for (const v of m.notes) {
         const el = v.getSVGElement?.(), X = v.getAbsoluteX();
         all.push(v); drawn.push({ el, x: X, row: ri, n: v.data });
@@ -238,7 +253,7 @@ function render(extra) {
     const labels = drawn.filter(d => d.row === ri && !d.n.rest && label(d.n));
     if (labels.length) y += 18;
     for (const d of labels) (d.label = svgEl('text', { class: 'label', x: d.x + 6, y: y - 10 }, svg)).textContent = label(d.n);
-    rowBoxes.push({ gap: extra?.[ri] || 0, top: top - 34 - hi * 5, bottom: y - 4, staff: top });
+    rowBoxes.push({ gap: extra?.[ri] || 0, top: top - 34 - hi * 5 - lift, bottom: y - 4, staff: top });
   });
   const right = ri => { const b = barBoxes.filter(q => q.row === ri).pop(); return b.x + b.w - 3; };
   // The upper quarter-note stem of the accented notes in study 25.
