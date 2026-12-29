@@ -220,9 +220,9 @@ function render(extra) {
       // The bar number goes above a high note that would run into it.
       const near = m.notes.filter(v => !v.data.rest && v.getAbsoluteX() < x + 24), clear = Math.min(...near.map(v => Math.min(v.getStemExtents().topY, v.getYs()[0] - 8)));
       const numY = top - 8 - (i ? 0 : 6);
-      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: i && clear < numY + 4 ? Math.min(numY, clear - 3) : numY }, back).textContent = idx + 1;
+      svgEl('text', { class: 'num', x: i ? x + 2 : 2, y: i && clear < numY + 4 ? Math.min(numY, clear - 3) : numY }, back).textContent = idx + (view.piece.count ?? 1);
       barBoxes[idx] = { x, w: width, row: ri };
-      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 }, svg).textContent = m.bar.text;
+      if (m.bar.text) svgEl('text', { class: 'text', x: i ? m.notes[0].getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.tups[0]?.show ? 16 : 0) }, svg).textContent = m.bar.text;
       for (const v of m.notes) {
         const el = v.getSVGElement?.(), X = v.getAbsoluteX();
         all.push(v); drawn.push({ el, x: X, row: ri, n: v.data });

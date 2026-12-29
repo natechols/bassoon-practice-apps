@@ -12,10 +12,11 @@
 //     time                 the time signature as score.js wants it
 //     beat                 how many quarter notes a beat lasts, for the tempo and the metronome
 //     bpm, unit            the usual tempo, and the label of the tempo box
-//     entry                the bar where playing starts at first
+//     entry                the number of the bar where playing starts at first
 //     countIn              how many beats to click before the first bar, where the solo has no lead-in
 //     entryTitle           what the Solo button says when pointed at
 // With more than one movement, the page needs a menu with the id movement.
+// Bars are numbered from 1, or from 0 for a movement that starts with an upbeat.
 import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from './ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from './sound.js';
 import { createTransport } from './transport.js';
@@ -53,7 +54,8 @@ async function open(i) {
     ? perform(ossia ? { ...p, voices: { 1: p.voices[1] } } : p).map(n => ({ ...n, section: 'bassoon' }))
     : perform(p).flatMap(n => players(p, n, sections[p.id]).map(({ section, pizz }) => ({ ...n, section, pizz }))),
   ).sort((a, b) => a.at - b.at);
-  return { doc, bars, notes, solo, piece: toPiece(solo, time, beat), slow: pauses(parts, bars) };
+  const piece = toPiece(solo, time, beat);
+  return { doc, bars, notes, solo, piece, number: i => i + piece.count, index: n => n - piece.count, slow: pauses(parts, bars) };
 }
 
 // The bassoon part, with places given as times like those of the full score.
@@ -93,25 +95,28 @@ async function turnTo(i) {
   }
   which = i; mv = movements[i]; m = opened[i];
   const { bars } = m, place = places[i] || {}, whole = (v, or) => Number.isInteger(v) && v >= 0 && v < bars.length ? v : or;
-  view.first = whole(place.first, mv.entry - 1); view.last = whole(place.last, bars.length - 1);
+  view.first = whole(place.first, m.index(mv.entry)); view.last = whole(place.last, bars.length - 1);
   if (view.first > view.last) view.first = 0;
   view.start = bars[view.first].start;
   if (mv.bpm) $('bpm').defaultValue = mv.bpm;
   $('bpm').value = place.bpm || mv.bpm || $('bpm').value; num('bpm');
   if (mv.unit) $('unit').textContent = mv.unit;
   if (many) { $('name').textContent = mv.name; $('about').textContent = mv.about; $('entry').title = mv.entryTitle; }
-  for (const f of ['from', 'to']) { $(f).max = bars.length; $(f).value = view[f === 'from' ? 'first' : 'last'] + 1; }
+  for (const f of ['from', 'to']) { $(f).min = m.number(0); $(f).max = m.number(bars.length - 1); }
+  showBars();
   for (const k in boxes) boxes[k].textContent = '';
   views.solo = createPart(boxes.solo, m.piece);
   views.full = createFullScore(boxes.full, m.doc, view);
   views.orchestra = createFullScore(boxes.orchestra, m.doc, view, SOLO);
 }
 
+const showBars = () => { $('from').value = m.number(view.first); $('to').value = m.number(view.last); };
 let pos, at, nextBeat;                                     // the place reached, the next note, the next beat
 // How long the music from one place to another takes, with the holds. Places are in quarter notes.
 const clock = q => m.slow.reduce((t, s) => t + (s.slow - 1) * Math.max(0, Math.min(q, s.to) - s.from), q);
 const secs = (a, b) => (clock(b) - clock(a)) / mv.beat * 60 / num('bpm');
-const beats = q => Math.ceil(q / mv.beat - EPS) * mv.beat;
+// The next beat from a place on. Beats are counted from the first full bar.
+const beats = q => { const from = m.bars[1]?.start ?? 0; return from + Math.ceil((q - from) / mv.beat - EPS) * mv.beat; };
 const end = () => m.bars[view.last].start + m.bars[view.last].len;
 const heard = n => n.section !== 'bassoon' || $('hear').value === 'both';
 // Go to a place. Notes that began before it and are still sounding come in there.
@@ -158,26 +163,26 @@ function moved() {
 
 function choose(first, last) {
   view.first = first; view.last = last; view.start = m.bars[first].start;
-  $('from').value = first + 1; $('to').value = last + 1;
+  showBars();
   moved(); score().follow(view.start, true);
 }
 function range(e) {
-  const v = f => Math.min(m.bars.length, Math.max(1, Math.round(+$(f).value) || 1));
+  const v = f => { const n = Math.round(parseFloat($(f).value)); return Math.min(m.bars.length - 1, Math.max(0, Number.isNaN(n) ? 0 : m.index(n))); };
   let a = v('from'), b = v('to');
   if (a > b) e.target.id === 'to' ? a = b : b = a;
-  choose(a - 1, b - 1);
+  choose(a, b);
 }
 await turnTo(+$('movement')?.value || 0);
 for (const f of ['from', 'to']) $(f).addEventListener('change', range);
 $('all').addEventListener('click', () => choose(0, m.bars.length - 1));
-$('entry').addEventListener('click', () => choose(mv.entry - 1, m.bars.length - 1));
+$('entry').addEventListener('click', () => choose(m.index(mv.entry), m.bars.length - 1));
 for (const k in boxes) boxes[k].addEventListener('click', e => {
   const q = views[k].timeAt(e); if (q < 0) return;
   view.start = q;
   // A note outside the chosen bars widens the choice to take it in.
   const bar = m.bars.findLastIndex(b => b.start <= q + EPS);
   view.first = Math.min(view.first, bar); view.last = Math.max(view.last, bar);
-  $('from').value = view.first + 1; $('to').value = view.last + 1;
+  showBars();
   moved();
 });
 $('more').addEventListener('click', () => { const o = $('set').hidden; $('set').hidden = !o; $('more').setAttribute('aria-expanded', o); });

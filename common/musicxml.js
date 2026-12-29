@@ -33,7 +33,9 @@ function readPart(part) {
         if (/^(Tutti|Bass[io]|Vc|Cb|pizz|arco)\b/.test(words)) players.push({ at, words });
         if (words === 'cresc.' || words === 'dim.') dynamics.push({ at, mark: words.slice(0, -1) });
         else if (words) info.words.push(words);
-        if (words || LEVELS[mark]) marks.push({ at, text: words || mark, loud: !words });
+        // The heading and the words SOLO and TUTTI are printed elsewhere.
+        const heading = /^(SOLO|TUTTI)$/.test(words) || el.querySelector('words[font-weight=bold]');
+        if (!heading && (words || LEVELS[mark])) marks.push({ at, text: words || mark, loud: !words });
       } else if (el.tagName === 'sound') { if (el.hasAttribute('tempo')) tempos.push({ at, tempo: +el.getAttribute('tempo') });
       } else if (el.tagName === 'backup') at -= span;
       else if (el.tagName === 'forward') { at += span; end = Math.max(end, at); }
@@ -83,7 +85,9 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
     return { ...n, ...n.tones[0], drawn: n.value, joined, marks: n.grace ? [] : marks.filter(m => Math.abs(m.at - n.at) < EPS) };
   });
   const shown = bars.map((b, i) => ({ start: b.start, len: b.len, sig: b.sig, text: b.words.find(w => w === 'SOLO' || w === 'TUTTI'), notes: notes.filter(n => n.bar === i) }));
-  return { time, bars: shown, notes, barLen: bars[0].len, beat };
+  // A short first bar is an upbeat, numbered 0.
+  const count = bars[1] && bars[0].len < bars[1].len - EPS ? 0 : 1;
+  return { time, bars: shown, notes, barLen: bars[1 - count].len, beat, count };
 }
 
 // The notes of a part as they sound, in order. For each: at, len and midi, and
