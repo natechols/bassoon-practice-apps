@@ -149,6 +149,9 @@ export function perform({ voices, dynamics, pedals }) {
       if (n.open) slurred = true;
       if (n.rest) { before = []; graces = []; return; }
       let { at, len } = n, led = was;
+      // Small notes at the end of the bar before, as after a trill, are apart from a single one before this note.
+      const ending = graces.length > 1 && graces.at(-2).bar < graces.at(-1).bar ? graces.slice(0, -1) : [];
+      if (ending.length) { squeeze(ending); graces = graces.slice(-1); }
       if (graces.length === 1) {
         // A single small note is an appoggiatura: it comes on the beat and takes its written length.
         // With a stroke through it, it is short.
@@ -157,10 +160,13 @@ export function perform({ voices, dynamics, pedals }) {
         at += g; len -= g; led = true;
       } else if (graces.length) {
         // Several are a turn, squeezed in before the beat.
-        const g = 4 / graces[0].value, from = at - g * graces.length;
-        for (const b of before) b.len = Math.max(.1, from - b.at);
-        graces.forEach((x, k) => { before = add(x, from + k * g, g, loud, k > 0 || was, true, before); });
+        squeeze(graces);
         led = true;
+      }
+      function squeeze(small) {
+        const g = 4 / small[0].value, from = at - g * small.length;
+        for (const b of before) b.len = Math.max(.1, from - b.at);
+        small.forEach((x, k) => { before = add(x, from + k * g, g, loud, k > 0 || was, true, before); });
       }
       graces = [];
       if (n.tremolo) {
