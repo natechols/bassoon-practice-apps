@@ -82,6 +82,11 @@ Dynamics and hairpins are left out. These bars differ from the print, which seem
 misprint or a missing sign there: study 4 bar 47, study 11 bar 7, study 14 bar 24, study 16
 bars 17 and 25, study 20 bar 11 and study 22 bar 30.
 
+Study 12 has two more changes. The last sixteenth note of bar 46 is E, as in Kovar's IMC edition;
+Hofmeister has D. In bars 11 and 12, C natural and D sharp apply in every octave, which is in
+neither edition. A change like that one is described above the music, from the study's `note` in
+`milde/studies.js`.
+
 `musicxml/milde-op24-musicxml.zip` holds the same 25 studies as MusicXML, for notation
 programs such as MuseScore.
 

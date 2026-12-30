@@ -30,6 +30,7 @@ function open(i, a, b) {
   view.from = firstNote(); score.light(-1);
   $('name').textContent = `Study ${i + 1}, ${s.key}`;
   $('about').textContent = `${bars.length} bars in ${time}`;
+  $('note').textContent = s.note || '';
   $('bpmlab').textContent = beat === 1.5 ? 'Dotted quarters a minute' : 'Quarter notes a minute';
   $('study').value = i; $('prev').disabled = !i; $('next').disabled = i === STUDIES.length - 1;
   for (const f of ['from', 'to']) $(f).max = bars.length;

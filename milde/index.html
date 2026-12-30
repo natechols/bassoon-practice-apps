@@ -17,6 +17,7 @@
 .bars{display:grid;grid-template-columns:60px auto 60px auto;gap:8px;align-items:center;margin-top:4px}
 @media(max-width:900px){.go{grid-template-columns:minmax(0,1fr) auto auto}#loopbox,.barbox{grid-row:2}}
 @media(max-width:560px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}.go>*{grid-row:auto!important}.bars{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:5px}#all{padding:0 8px}}
+#note{margin:10px 0 0}#note:empty{display:none}
 </style></head><body>
 <main>
 <header><h1>Milde, 25 Studies in Scales and Chords for bassoon, Op. 24</h1>
@@ -24,6 +25,7 @@
 <div class="pick"><button id="prev" aria-label="Previous study">←</button><select id="study" aria-label="Study"></select><button id="next" aria-label="Next study">→</button></div>
 <span id="about">&nbsp;</span></header>
 <p id="msg" role="status"></p>
+<p id="note"></p>
 <div id="music" class="staff score" role="img"></div>
 </main>
 <section class="panel" aria-label="Controls"><div class="in">
