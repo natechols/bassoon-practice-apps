@@ -22,8 +22,16 @@ export function jumps(bars, repeats, first, last) {
     open = i + 1;
   });
   // D.C. or D.S. al Fine: back to the start or the sign, and then on to the Fine without repeats.
-  const back = bars.findIndex(b => b.back), sign = bars[back]?.back === 'sign' ? bars.findIndex(b => b.segno) : 0, fine = bars.findIndex(b => b.fine);
+  const back = bars.findIndex(b => b.back), fine = bars.findIndex(b => b.fine), target = b => b?.back === 'sign' ? bars.findIndex(x => x.segno) : 0, sign = target(bars[back]);
   if (back >= 0 && fine >= 0 && first <= sign && back <= last) out.push({ from: end(bars[back]), to: bars[sign].start, fine: end(bars[fine]) });
+  // The same in the middle of the piece, which goes on after it: then says where, once the Fine is reached. If the bar
+  // of the Fine is short, there is a wait to fill it up.
+  bars.forEach((b, i) => {
+    const s = target({ back: b.over }), next = bars[i + 1], f = bars[fine];
+    if (!b.over || !f || s < 0 || first > s || i > last) return;
+    const gap = next ? f.meter - f.len - (next.len < next.meter - EPS ? next.len : 0) : 0;
+    out.push({ from: end(b), to: bars[s].start, fine: end(f), then: i < last && next && { to: next.start, wait: Math.max(0, gap) } });
+  });
   return out;
 }
 
@@ -48,7 +56,10 @@ function readPart(part) {
         transpose = +(text(el, 'transpose chromatic') ?? transpose);
         if (el.querySelector('clef')) clef = text(el, 'clef line') === '4' && text(el, 'clef sign') === 'C' ? 'tenor' : 'bass';
       } else if (el.tagName === 'direction') {
-        const sound = el.querySelector('sound'), form = ['segno', 'fine', 'dacapo', 'dalsegno'].find(a => sound?.hasAttribute(a));
+        const sound = el.querySelector('sound'), over = /^D\.([CS])\. al Fine, then /.exec(text(el, 'words'));
+        // A D.C. or D.S. al Fine after which the piece goes on, given in words only.
+        if (over) { info.over = over[1] === 'C' ? 'start' : 'sign'; info.sign = over[0].split(',')[0]; continue; }
+        const form = ['segno', 'fine', 'dacapo', 'dalsegno'].find(a => sound?.hasAttribute(a)) || (text(el, 'words') === 'Fine' && 'fine');
         if (form) {
           // Signs of form belong to the bar they stand in.
           if (form === 'segno' || form === 'fine') info[form] = true; else info.back = form === 'dacapo' ? 'start' : 'sign';

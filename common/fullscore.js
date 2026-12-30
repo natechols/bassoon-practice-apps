@@ -35,6 +35,8 @@ async function render() {
 function xml() {
   const copy = doc.cloneNode(true);
   if (without) for (const el of copy.querySelectorAll(`part[id="${without}"], score-part[id="${without}"]`)) el.remove();
+  // The sign of a D.S. stands once, over the first part.
+  for (const el of copy.querySelectorAll('part ~ part segno')) el.closest('direction').remove();
   return new XMLSerializer().serializeToString(copy);
 }
 // Work out where everything is: measures, systems, and each moment when a note starts.

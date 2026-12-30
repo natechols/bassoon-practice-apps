@@ -11,6 +11,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `ozi/`: a play-along for Ozi's Six Duets for Two Bassoons, as either player
 - `dieter/`: a play-along for Dieter's Six Duettinos for Two Bassoons, Op. 1, as either player
 - `lidarti/`: a play-along for Lidarti's Six Duos, Op. 5, in the version for two bassoons, as either player
+- `delcambre/`: a play-along for Delcambre's Six Duos Concertants for Two Bassoons, Op. 3, as either player
 - `weissenborn/`: a play-along for Weissenborn's Capriccio, Op. 14, with piano
 
 Each shows the notes on screen, plays them and highlights the current one.
@@ -249,6 +250,37 @@ the bassoon reads them:
 `musicxml/lidarti-op5-musicxml.zip` holds the eighteen movements as MusicXML, the same files that the
 app uses.
 
+## Delcambre duos play-along
+
+`delcambre/` plays all twelve movements of Thomas Delcambre's Six duos concertants for two bassoons, Op. 3, six
+duos of two movements each. It works like the Lidarti play-along, as either player, with the repeats.
+
+- The score gives no numbers for the tempos, so those it starts with are only suggestions.
+- The clefs are those of the print, bass and tenor.
+- In the rondos of I, II, IV and VI the theme comes back before the music goes on, marked *D.S. al Fine* at bar 74,
+  82, 48 and 77. It is played from the sign to the Fine without repeats, and then the next section follows. The
+  rondos of I and VI also end that way. This happens only when all the bars from the sign on are among the chosen ones.
+- A fermata lasts twice as long as written.
+- Where a repeat sign or a double bar stands in the middle of a bar, each half counts as a bar here, so the bars after
+  it are numbered higher than in an edition that counts the two halves as one.
+
+The notes were transcribed from the parts printed by Porthaux in Paris (plate 101),
+[on IMSLP](https://imslp.org/wiki/6_Bassoon_Duets,_Op.3_(Delcambre,_Thomas)), in the public domain. They were compared with a separate
+machine reading of the same pages and then staff by staff with the print. In these places the print seems wrong
+or is unclear, or the parts disagree. The bars are numbered as in the app:
+
+- I, Rondo, bars 49, 51, 60 and 62: the last low C is read as C sharp. The print marks only the upper C.
+- I, Rondo, bar 105: in the second bassoon the natural is printed before the B. It is read as C natural, B flat.
+- II, first movement: it is Allegro in the first bassoon's part and Allegretto in the second's. It is called Allegro here.
+- II, first movement, bar 108: the two parts have the fermata on different beats. It is left as printed.
+- II, Rondo, bar 99: a repeat opens here and never closes. Nothing is repeated from it.
+- IV, first movement, bar 52: the second bassoon's rhythm doesn't add up in the print. It is made to match bar 10.
+- IV, first movement, bars 34 and 41: the B naturals were added.
+- V, first movement: only the second bassoon has a repeat sign at the end. It is left out.
+
+`musicxml/delcambre-op3-musicxml.zip` holds the twelve movements as MusicXML, the same files that the app uses. In
+notation programs the return of the theme in the middle of a rondo is skipped, because it is given in words only.
+
 ## Weissenborn Capriccio play-along
 
 `weissenborn/` plays the whole Capriccio for bassoon and piano, Op. 14 (563 bars). It works like the Mozart
@@ -269,10 +301,10 @@ are shown only in the full score. `weissenborn/capriccio.xml` can also be opened
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `weissenborn/`: one folder per app, with its page, the styles only it
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`: one folder per app, with its page, the styles only it
   uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/` and `weissenborn/` hold their scores as MusicXML.
+  `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/` and `weissenborn/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -282,13 +314,13 @@ are shown only in the full score. `weissenborn/capriccio.xml` can also be opened
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
-  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/` and `weissenborn/`;
+  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/` and `weissenborn/`;
     `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440
 - `orchestra/`: the notes of each orchestral instrument, and of a piano, in one MP3 file each, and `samples.js`, which
   says where each note is
-- `musicxml/`: the Milde studies, the Weber and Vivaldi concertos and the Ozi, Dieter and Lidarti duets as MusicXML files
+- `musicxml/`: the Milde studies, the Weber and Vivaldi concertos and the Ozi, Dieter, Lidarti and Delcambre duets as MusicXML files
 - `tools/make_samples.py`: rebuilds `straight/` from the original soundfont;
   `tools/make_orchestra.py` does the same for `orchestra/`
 

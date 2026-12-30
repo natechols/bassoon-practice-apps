@@ -252,6 +252,13 @@ function render(extra) {
     if (marked) {
       const some = drawn.filter(d => d.row === ri && d.n.marks?.length);
       if (some.length) y += 14;
+      // Lower where a stem or a beam comes down to them.
+      for (const d of some) {
+        const right = d.x + 8 + 7 * d.n.marks.map(m => m.text).join(' ').length;
+        all.forEach((v, i) => {
+          if (drawn[i].row === ri && !v.data.rest && !v.data.grace && v.getStemDirection() < 0 && drawn[i].x > d.x - 4 && drawn[i].x < right) y = Math.max(y, v.getStemExtents().topY + 28, v.getStemExtents().baseY + 28);
+        });
+      }
       for (const d of some) svgEl('text', { class: 'text', x: d.x - 2, y: y - 14 }, svg).innerHTML = d.n.marks.map(m => m.loud ? `<tspan class="loud">${m.text}</tspan>` : m.text).join(' ');
     }
     const labels = drawn.filter(d => d.row === ri && !d.n.rest && label(d.n));

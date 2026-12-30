@@ -56,7 +56,7 @@ async function open(i) {
   if (!response.ok) throw new Error(file);
   const { doc, parts, bars } = readScore(await response.text()), solo = parts.find(p => p.id === soloId());
   // In a duet the headings and signs stand over the first part only.
-  if (choice) solo.bars.forEach((b, k) => { for (const f of ['heading', 'segno', 'fine', 'back', 'sign']) b[f] = bars[k][f]; });
+  if (choice) solo.bars.forEach((b, k) => { for (const f of ['heading', 'segno', 'fine', 'back', 'over', 'sign']) b[f] = bars[k][f]; });
   // Everything there is to play, in order: each note with the section that plays it.
   const notes = parts.flatMap(p => p === solo
     ? perform(ossia ? { ...p, voices: { 1: p.voices[1] } } : p).map(n => ({ ...n, section: 'bassoon' }))
@@ -132,8 +132,9 @@ function beats(q) {
   const i = m.bars.findLastIndex(b => b.start <= q + EPS), b = m.bars[i], from = downbeat(b), next = from + Math.ceil((q - from) / mv.beat - EPS) * mv.beat;
   return next < b.start + b.len - EPS || !m.bars[i + 1] ? next : beats(m.bars[i + 1].start);
 }
-// Where playing stops: the end of the chosen bars, or the Fine after a D.C. or D.S.
-let fine = 0;
+// Where playing stops: the end of the chosen bars, or the Fine after a D.C. or D.S. If the piece goes on
+// after the Fine, then says where.
+let fine = 0, then;
 const end = () => fine || m.bars[view.last].start + m.bars[view.last].len;
 const heard = n => n.section !== 'bassoon' || $('hear').value === 'both';
 // Go to a place. Notes that began before it and are still sounding come in there.
@@ -148,19 +149,25 @@ const play = (n, t, from) => playNote(n.section, n, t, secs(from, Math.min(Math.
 let taken = new Set(), fresh;
 function jump() {
   if (fresh) { fresh = false; return; }
-  if (fine) return;
+  if (fine) {
+    if (!then || Math.abs(fine - pos) > EPS) return;
+    const on = then; fine = 0; then = null;
+    return on;
+  }
   for (const j of jumps(m.bars, $('repeats')?.checked, view.first, view.last)) {
     if (Math.abs(j.from - pos) > EPS) continue;
     // A D.C. can stand at a repeat sign, and comes after the repeat.
     if (j.fine ? false : j.to < j.from ? taken.has(j.from) : j.after && !taken.has(j.after)) continue;
     if (j.to < j.from) taken.add(j.from);
-    if (j.fine) fine = j.fine;
+    if (j.fine) { fine = j.fine; then = j.then; }
     return j;
   }
 }
-function start(q, t) { taken = new Set(); fine = 0; fresh = true; seek(q, t); }
+function start(q, t) { taken = new Set(); fine = 0; then = null; fresh = true; seek(q, t); }
 function step() {
-  const t = tr.nextT, { notes, bars } = m, j = jump(), stop = end();
+  const j = jump();
+  if (j?.wait) tr.nextT += j.wait / mv.beat * 60 / num('bpm');
+  const t = tr.nextT, { notes, bars } = m, stop = end();
   if (j) seek(j.to, t);
   else if (pos >= stop - EPS) {
     if (!$('loop').checked) { tr.queue.push({ t, end: true }); return false; }
