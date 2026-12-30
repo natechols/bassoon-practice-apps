@@ -123,10 +123,10 @@ async function turnTo(i) {
 const showBars = () => { $('from').value = m.number(view.first); $('to').value = m.number(view.last); };
 let pos, at, nextBeat;                                     // the place reached, the next note, the next beat
 // How long the music from one place to another takes, with the holds. Places are in quarter notes.
-const clock = q => m.slow.reduce((t, s) => t + (s.slow - 1) * Math.max(0, Math.min(q, s.to) - s.from), q);
+const clock = q => m.slow.reduce((t, s) => s.fine && !fine ? t : t + (s.slow - 1) * Math.max(0, Math.min(q, s.to) - s.from), q);
 const secs = (a, b) => (clock(b) - clock(a)) / mv.beat * 60 / num('bpm');
 // Where the beats of a bar are counted from: its start, or for an upbeat, where a full bar would start.
-const downbeat = b => b.len < b.meter - EPS && (b === m.bars[0] || b.len <= b.meter / 2 + EPS) ? b.start + b.len - b.meter : b.start;
+const downbeat = b => b.len < b.meter - EPS && (b === m.bars[0] || b !== m.bars.at(-1) && b.len <= b.meter / 2 + EPS) ? b.start + b.len - b.meter : b.start;
 // The next beat from a place on.
 function beats(q) {
   const i = m.bars.findLastIndex(b => b.start <= q + EPS), b = m.bars[i], from = downbeat(b), next = from + Math.ceil((q - from) / mv.beat - EPS) * mv.beat;
@@ -151,7 +151,8 @@ function jump() {
   if (fine) return;
   for (const j of jumps(m.bars, $('repeats')?.checked, view.first, view.last)) {
     if (Math.abs(j.from - pos) > EPS) continue;
-    if (j.to < j.from ? taken.has(j.from) : j.after && !taken.has(j.after)) continue;
+    // A D.C. can stand at a repeat sign, and comes after the repeat.
+    if (j.fine ? false : j.to < j.from ? taken.has(j.from) : j.after && !taken.has(j.after)) continue;
     if (j.to < j.from) taken.add(j.from);
     if (j.fine) fine = j.fine;
     return j;
