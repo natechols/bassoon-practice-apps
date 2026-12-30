@@ -388,7 +388,9 @@ D4/8)[ Bb2/16( D3/16] tenor F3/16[ Bb3/16 D4/16 F4/16] G4/8)[ bass Bb2/16( Eb3/1
 F4/8)[ bass D3/16( F3/16] tenor Bb3/16[ D4/16 F4/16 Bb4/16] A4/16[ F4/16 Eb4/16 C4/16] A3/16[ F3/16 Eb3/16 C3/16] |
 bass Bb2/4) Bb1/16([ D2/16 F2/16 A2/16] Bb2/16[ D3/16 F3/16 A3/16] tenor Bb3/16[ D4/16 F4/16 A4/16] |
 Bb4/4) bass Bb1/4 r/2` },
-{ key: "A major, scales", sig: 3, tonic: 9, time: "4/4", music: `
+{ key: "A major, scales", sig: 3, tonic: 9, time: "4/4",
+  note: "NOTE: In bar 7, the last note is D natural. In the print editions, the sharp on the first note of the bar would still apply to it.",
+  music: `
 bass r/16 A3/16([ G#3/16 F#3/16] E3/16[ D3/16 C#3/16 B2/16] A2/16)[ C#4/16( B3/16 A3/16] G#3/16[ F#3/16 E3/16 D3/16] |
 C#3/16)[ E4/16( D4/16 C#4/16] B3/16[ A3/16 G#3/16 F#3/16] E3/16)[ tenor A4/16( G#4/16 F#4/16] E4/16[ D4/16 C#4/16 B3/16] |
 A3/16)[ E4/16( D4/16 C#4/16] B3/16[ A3/16 G#3/16 F#3/16] bass E3/16[ D3/16 C#3/16 B2/16] A2/16[ G#2/16 F#2/16 E2/16)] |
@@ -514,7 +516,9 @@ tenor C4/16([ D4/16 Eb4/16 C4/16)] F4/16([ G4/16 Ab4/16 F4/16)] Bb3/16([ C4/16 D
 C5/8[' Bb4/16' Ab4/16]' G4/16[' F4/16' Eb4/16' D4/16]' C4/16[' Bb3/16' Ab3/16' G3/16]' bass F3/16[' Eb3/16' D3/16' C3/16]' |
 Bb2/8[' Ab3/16( G3/16] F3/16[ Eb3/16 D3/16 C3/16] Bb2/16[ Ab2/16 G2/16 F2/16] Eb2/16[ D2/16 C2/16 Bb1/16)] |
 Eb2/2 r/2` },
-{ key: "E♭ major, chords", sig: -3, tonic: 3, time: "3/4", music: `
+{ key: "E♭ major, chords", sig: -3, tonic: 3, time: "3/4",
+  note: "NOTE: In bar 24, every B is natural. The print editions mark only the highest one.",
+  music: `
 bass G2/16([ Eb2/16 G2/16 Bb2/16] Eb3/16[ G3/16 Eb3/16 Bb2/16] G2/16[ Bb2/16 Eb3/16 G3/16)] |
 Bb3/16([ G3/16 Bb3/16 Eb4/16] tenor G4/16[ Bb4/16 G4/16 Eb4/16] Bb3/16[ G3/16 bass Eb3/16 Bb2/16)] |
 Ab2/16([ Eb2/16 Ab2/16 C3/16] Eb3/16[ Ab3/16 Eb3/16 C3/16] Ab2/16[ C3/16 Eb3/16 Ab3/16)] |
@@ -597,7 +601,9 @@ B3/8[' B2/16( C#3/16] D#3/16[ E3/16 F#3/16 G#3/16] tenor A3/16[ G#3/16 F#3/16 G#
 E4/8[' G#4/16( F#4/16] E4/16[ D#4/16 C#4/16 B3/16] A3/16[ G#3/16 F#3/16 E3/16] bass D#3/16[ C#3/16 B2/16 A#2/16)] |
 B2/2t A#2/32g[ B2/32g] D#4/2t C#4/32g[ D#4/32g] |
 E4/2 r/2` },
-{ key: "E major, chords", sig: 4, tonic: 4, time: "4/4", music: `
+{ key: "E major, chords", sig: 4, tonic: 4, time: "4/4",
+  note: "NOTE: In bar 17, every E is sharp, and in bar 25, every A is sharp. The print editions do not mark them all, and Hofmeister has a natural on the third A of bar 25.",
+  music: `
 bass E2/16([ G#2/16 B2/16 C#3/16] B2/16[ C#3/16 B2/16 G#2/16)] G#2/16([ B2/16 E3/16 F#3/16] E3/16[ F#3/16 E3/16 B2/16)] |
 B2/16([ E3/16 G#3/16 A3/16] G#3/16[ A3/16 G#3/16 E3/16)] E3/16([ G#3/16 B3/16 C#4/16] B3/16[ C#4/16 B3/16 G#3/16)] |
 D#2/16([ F#2/16 B2/16 C#3/16] B2/16[ C#3/16 B2/16 F#2/16)] F#2/16([ B2/16 D#3/16 E3/16] D#3/16[ E3/16 D#3/16 B2/16)] |
@@ -758,7 +764,9 @@ F#3/4) E4/16([ F#4/16 F##4/16 G#4/16)] B#3/16([ C#4/16 D#4/16 E4/16)] G#3/16([ A
 E3/16([ F#3/16 F##3/16 G#3/16)] bass C#3/16([ D#3/16 E3/16 F#3/16] G#3/16[ A#3/16 B3/16 C#4/16] tenor D#4/16[ E4/16 F#4/16 G#4/16)] |
 F#4/2t E#4/32g[ F#4/32g] F#3/2t E#3/32g[ F#3/32g] |
 B3/2 r/2` },
-{ key: "B major, chords", sig: 5, tonic: 11, time: "3/4", music: `
+{ key: "B major, chords", sig: 5, tonic: 11, time: "3/4",
+  note: "NOTE: In bar 11, both Bs are sharp. The print editions mark only the higher one.",
+  music: `
 bass B2/16([ F#2/16 B2/16 D#3/16] F#3/16[ B3/16 D#4/16 B3/16] F#3/16[ D#3/16 B2/16 F#2/16)] |
 B2/16([ F#2/16 B2/16 D#3/16] F#3/16[ B3/16 D#4/16 B3/16] F#3/16[ D#3/16 B2/16 F#2/16)] |
 B2/16([ G#2/16 B2/16 E3/16] G#3/16[ B3/16 E4/16 B3/16] G#3/16[ E3/16 B2/16 G#2/16)] |
@@ -843,7 +851,9 @@ Ab2/4 G2/16([ Ab2/16 Bb2/16 C3/16] Db3/16[ Eb3/16 F3/16 Gb3/16] tenor Ab3/16[ Bb
 Eb4/4) Ab3/16([ G3/16 Ab3/16 Bb3/16] C4/16[ Db4/16 Eb4/16 F4/16] Gb4/16[ Ab4/16 Bb4/16 C5/16] |
 Db5/2) bass Db3/2 |
 Db2/1` },
-{ key: "D♭ major, chords", sig: -5, tonic: 1, time: "4/4", music: `
+{ key: "D♭ major, chords", sig: -5, tonic: 1, time: "4/4",
+  note: "NOTE: In bar 30, every G and every E is natural. The print editions do not mark them all.",
+  music: `
 tenor F4/16([ Ab4/16 F4/16 Db4/16] Ab3/16[ Db4/16 Ab3/16 F3/16)] bass Db3/16([ F3/16 Db3/16 Ab2/16] F2/16[ Ab2/16 F2/16 Db2/16)] |
 C2/16([ Eb2/16 Gb2/16 Ab2/16] C3/16[ Eb3/16 Gb3/16 Ab3/16] C4/4) r/4 |
 tenor Eb4/16([ Ab4/16 Eb4/16 C4/16] Ab3/16[ C4/16 Ab3/16 Gb3/16)] bass Eb3/16([ Gb3/16 Eb3/16 C3/16] Ab2/16[ C3/16 Ab2/16 Gb2/16)] |
