@@ -223,11 +223,12 @@ const clamp = v => Math.min(1.2, Math.max(.3, v));
 
 // Which way time stretches: a list of { from, to, slow }, where the music between two places goes
 // slower by that factor. Every fermata holds, and a tempo in the score is taken as a share of the first one.
+// A fermata in the bar of the Fine (fine) holds only when the piece ends there.
 export function pauses(parts, bars) {
   const out = [], held = parts.flatMap(p => Object.values(p.voices).flat()).filter(n => n.hold && n.len), end = bars.at(-1).start + bars.at(-1).len;
   // A rest is held only when nobody has a held note then.
   for (const n of held.sort((a, b) => a.rest - b.rest)) {
-    if (!out.some(o => o.from < n.at + n.len - EPS && o.to > n.at + EPS)) out.push({ from: n.at, to: n.at + n.len, slow: 2 });
+    if (!out.some(o => o.from < n.at + n.len - EPS && o.to > n.at + EPS)) out.push({ from: n.at, to: n.at + n.len, slow: 2, fine: bars[n.bar].fine });
   }
   const { tempos } = parts.find(p => p.tempos.length > 1) || { tempos: [] };
   tempos.forEach((t, i) => {
