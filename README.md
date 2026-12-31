@@ -5,6 +5,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `scales/`: one-octave scales in every key, climbing by semitone
 - `herzberg/`: Norman Herzberg's full-range scale patterns in eight articulations
 - `milde/`: Milde's 25 Studies in Scales and Chords, Op. 24
+- `metronome/`: a metronome that speeds up at regular intervals
 - `mozart/`: a play-along for Mozart's Bassoon Concerto, K. 191: the first movement up to bar 97
 - `weber/`: a play-along for the whole of Weber's Bassoon Concerto, Op. 75
 - `vivaldi/`: a play-along for the whole of Vivaldi's Bassoon Concerto in D minor, RV 481
@@ -15,7 +16,8 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `weissenborn/`: a play-along for Weissenborn's Capriccio, Op. 14, with piano
 - `bolero/`: a play-along for the bassoon solo of Ravel's *Boléro*
 
-Each shows the notes on screen, plays them and highlights the current one.
+Each shows the notes on screen, plays them and highlights the current one. The metronome shows and
+clicks the beats of a bar.
 
 Written by Claude Opus 5.6, but I take sole responsibility for any errors or omissions.  This work is in the public domain except for the sound samples, the fonts and the Vivaldi score, as noted below.
 
@@ -88,6 +90,26 @@ bar 30. The change is described above the music, from the study's `note` in `mil
 
 `musicxml/milde-op24-musicxml.zip` holds the same 25 studies as MusicXML, for notation
 programs such as MuseScore.
+
+## Progressive metronome
+
+`metronome/` is a metronome for practising at a steadily increasing pace.
+
+- Starts at 60 beats a minute, or any tempo from 20 to 200.
+- Goes up by 0 to 20 bpm after every 0 to 100 repeats of the pattern, which is one bar unless a longer
+  one is typed. It starts out at 0 bpm every 4 repeats, and a 0 in either place keeps the tempo steady.
+- Stops going up at the highest tempo, 200 unless you change it.
+- The first beat of each bar has a higher click. There are buttons for 2/4, 3/4, 4/4 and 6/8, and a
+  menu of other time signatures. In 6/8, 9/8 and 12/8 the beat is a dotted quarter note.
+- Other rhythms can be typed, the way time signatures are printed. `3/4 + 6/8` repeats a bar of each,
+  with the eighth note held constant, and `3+3+2/8` is one bar with its eighth notes in those groups.
+  The `+` between bars can be left out.
+- Each group of eighth or sixteenth notes is one beat. In 5/8, 7/8 or 8/8 without groups, every eighth
+  note is. In `3+2/4` the quarter notes are still the beats, and the second group starts with a click
+  between the other two in pitch.
+- Where beats differ in length, the tempo counts quarter notes.
+- Changes made while it plays are taken up at once, and start the count of repeats again. A new
+  starting tempo also becomes the current one.
 
 ## Mozart concerto play-along
 
@@ -326,8 +348,8 @@ notation programs such as MuseScore.
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`, `bolero/`: one folder per app, with its page, the styles only it
-  uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
+- `scales/`, `herzberg/`, `milde/`, `metronome/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`, `bolero/`: one folder per app, with its page, the styles only it
+  uses and its `app.js`. `herzberg/patterns.js` works out the patterns, `metronome/pattern.js` reads typed rhythms, and
   `milde/studies.js` holds the notes of the studies as text.
   `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/` and `bolero/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
