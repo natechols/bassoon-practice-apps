@@ -14,13 +14,17 @@
 //     time                 the time signature as score.js wants it
 //     beat                 how many quarter notes a beat lasts, for the tempo and the metronome
 //     bpm, unit            the usual tempo, and the label of the tempo box
+//     number               the number of the first bar, for an excerpt
+//     wrap                 for an excerpt that ends at the start of a bar like its first one: how far into the first
+//                          bar a repeat goes on, in quarter notes, so that the beat isn't broken
 //     entry                the number of the bar where playing starts at first
 //     countIn              how many beats to click before the first bar, where the solo has no lead-in
 //     entryTitle           what the Solo button says when pointed at
 // With more than one movement, the page needs a menu with the id movement. If the piece has repeat signs,
 // a checkbox with the id repeats says whether to follow them.
 // A checkbox with the id count, if there is one, turns on a bar of clicks before every start.
-// A page with a harpsichord can have a slider for it with the id keys.
+// A page with a harpsichord can have a slider for it with the id keys, and one with a snare drum the id snare.
+// The Solo button, with the id entry, can be left out.
 // Bars are numbered from 1, or from 0 for a movement that starts with an upbeat.
 import { $, num, settings, bindControls, bindPlay, bindScreen, keepDrawn } from './ui.js';
 import { loadSamples, soundChanged, silence, tick, ctx } from './sound.js';
@@ -33,7 +37,8 @@ import { files, playNote, orchestraVolume } from './orchestra.js';
 const EPS = 1e-6;
 export async function playAlong({ id, solo: SOLO, sections, ossia, bassOnly, marks, pizz, movements }) {
 const many = movements.length > 1;
-const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', ...$('keys') ? ['keys'] : [], 'vol', 'click', 'loop', ...['repeats', 'count', 'player'].filter($)];
+const OWN = ['keys', 'snare'].filter($);                    // the sections with a volume of their own
+const FIELDS = [...many ? ['movement'] : [], 'show', 'hear', 'bpm', 'a4', 'orch', ...OWN, 'vol', 'click', 'loop', ...['repeats', 'count', 'player'].filter($)];
 const choice = Array.isArray(SOLO), soloId = () => choice ? SOLO[+$('player').value] : SOLO;
 if (many) $('movement').innerHTML = movements.map((m, i) => `<option value="${i}">${m.name}</option>`).join('');
 const { saved, save: store } = settings(id, FIELDS);
@@ -51,7 +56,7 @@ const save = () => {
 };
 
 async function open(i) {
-  const { file, time, beat } = movements[i];
+  const { file, time, beat, number } = movements[i];
   const response = await fetch(file);
   if (!response.ok) throw new Error(file);
   const { doc, parts, bars } = readScore(await response.text()), solo = parts.find(p => p.id === soloId());
@@ -63,6 +68,7 @@ async function open(i) {
     : perform(p).flatMap(n => players(p, n, sections[p.id]).map(({ section, pizz }) => ({ ...n, section, pizz }))),
   ).sort((a, b) => a.at - b.at);
   const piece = toPiece(solo, time, beat);
+  piece.count = number ?? piece.count;
   return { doc, bars, notes, solo, piece, number: i => i + piece.count, index: n => n - piece.count, slow: pauses(parts, bars) };
 }
 
@@ -167,11 +173,18 @@ function start(q, t) { taken = new Set(); fine = 0; then = null; fresh = true; s
 function step() {
   const j = jump();
   if (j?.wait) tr.nextT += j.wait / mv.beat * 60 / num('bpm');
-  const t = tr.nextT, { notes, bars } = m, stop = end();
+  const { notes, bars } = m, stop = end();
+  let t = tr.nextT;
   if (j) seek(j.to, t);
   else if (pos >= stop - EPS) {
     if (!$('loop').checked) { tr.queue.push({ t, end: true }); return false; }
-    start(bars[view.first].start, t); fresh = false;
+    let from = bars[view.first].start;
+    if (mv.wrap && view.last === bars.length - 1) {
+      // Go on inside the first bar, or if playing starts later, wait for the rest of the last one.
+      if (view.first) t = tr.nextT += (bars[view.last].meter - bars[view.last].len) / mv.beat * 60 / num('bpm');
+      else from += mv.wrap;
+    }
+    start(from, t); fresh = false;
   }
   tr.queue.push({ t, q: pos });
   if (nextBeat <= pos + EPS) { tick(t, bars.some(b => Math.abs(downbeat(b) - pos) < EPS)); nextBeat = beats(pos + .001); }
@@ -223,7 +236,7 @@ function range(e) {
 await turnTo(+$('movement')?.value || 0);
 for (const f of ['from', 'to']) $(f).addEventListener('change', range);
 $('all').addEventListener('click', () => choose(0, m.bars.length - 1));
-$('entry').addEventListener('click', () => choose(m.index(mv.entry), m.bars.length - 1));
+$('entry')?.addEventListener('click', () => choose(m.index(mv.entry), m.bars.length - 1));
 for (const k in boxes) boxes[k].addEventListener('click', e => {
   const q = views[k].timeAt(e); if (q < 0) return;
   view.start = q;
@@ -244,7 +257,7 @@ bindControls(FIELDS, async f => {
     return;
   }
   soundChanged(f);
-  if ((f === 'orch' || f === 'keys') && ctx) orchestraVolume();
+  if ((f === 'orch' || OWN.includes(f)) && ctx) orchestraVolume();
   save();
   if (f === 'show') {
     await draw();

@@ -5,7 +5,8 @@ import { LEAD, SAMPLES } from '../orchestra/samples.js';
 
 // Each section: its samples, how loud, where it sits from left (-1) to right (1), how far below the
 // written notes it plays, and alt, which gives a section of its own sound when two share samples. slider is
-// the id of a volume control of its own, on pages that have one.
+// the id of a volume control of its own, on pages that have one. apart means that only that one counts, and
+// not the volume of the orchestra.
 const SECTIONS = {
   flutes: { from: 'flutes', gain: .42, pan: -.15 },
   oboes: { from: 'oboes', gain: .42, pan: -.1 },
@@ -20,6 +21,8 @@ const SECTIONS = {
   basses: { from: 'basses', gain: .7, pan: .55, down: 12 },
   piano: { from: 'piano', gain: 1, pan: 0 },
   harpsichord: { from: 'harpsichord', gain: .3, pan: 0, slider: 'keys' },
+  harp: { from: 'harp', gain: 1, pan: -.35 },
+  snare: { from: 'snare', gain: 1, pan: .05, slider: 'snare', apart: true },
 };
 const WINDS = ['flutes', 'oboes', 'bassoons', 'horns', 'trumpets'];
 const sounds = {};                                         // sounds[instrument]: its samples, ready to play
@@ -64,8 +67,9 @@ function build() {
   const limit = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 8, attack: .004, release: .2 });
   const hall = new ConvolverNode(ctx, { buffer: echo() }), wet = new GainNode(ctx, { gain: .22 });
   bus.connect(limit).connect(ctx.destination); bus.connect(hall).connect(wet).connect(limit);
+  const apart = ctx.createGain(); apart.connect(limit); apart.connect(hall);
   for (const s of Object.values(SECTIONS)) {
-    s.out = new StereoPannerNode(ctx, { pan: s.pan }); s.volume = ctx.createGain(); s.out.connect(s.volume).connect(bus);
+    s.out = new StereoPannerNode(ctx, { pan: s.pan }); s.volume = ctx.createGain(); s.out.connect(s.volume).connect(s.apart ? apart : bus);
   }
   orchestraVolume();
 }
@@ -84,7 +88,8 @@ function echo() {
 }
 export function orchestraVolume() {
   bus?.gain.setTargetAtTime(($('orch').value / 100) ** 2 * 1.4, ctx.currentTime, .02);
-  for (const s of Object.values(SECTIONS)) if (s.slider && $(s.slider)) s.volume?.gain.setTargetAtTime(($(s.slider).value / 80) ** 2, ctx.currentTime, .02);
+  // At 80, a section with its own slider is as loud as the orchestra is at 80.
+  for (const s of Object.values(SECTIONS)) if (s.slider && $(s.slider)) s.volume?.gain.setTargetAtTime(($(s.slider).value / 80) ** 2 * (s.apart ? .9 : 1), ctx.currentTime, .02);
 }
 
 const XF = .05;                                            // slurred notes crossfade
@@ -106,11 +111,13 @@ function sound(section, n, midi, t, sec, joined, into) {
   if (section === 'bassoon') {
     const rise = joined ? Math.min(.04, sec / 2) : .02, at = joined ? t - rise / 2 : t;
     const v = startVoice(midi, Math.max(ctx.currentTime, at), rise);
-    const end = into ? t + sec - .02 : n.stac ? t + Math.max(.07, sec * .5) : t + sec - .035;
+    const end = into ? t + sec - .02 : n.portato ? t + sec * .85 : n.stac ? t + Math.max(.07, sec * .5) : t + sec - .035;
     endVoice(v, Math.max(at + rise + .005, end), into ? .04 : .03);
     return;
   }
   if (section === 'timpani') { strike(n, midi, t, sec); return; }
+  if (section === 'snare') { tap(n, t); return; }
+  if (section === 'harp') { ring(n, midi, t, sec); return; }
   if (section === 'piano') { hammer(n, midi, t, sec); return; }
   if (section === 'harpsichord') { press(n, midi, t, sec); return; }
   if (n.pizz) { pluck(section, n, midi, t); return; }
@@ -130,6 +137,18 @@ function strike(n, midi, t, sec) {
   // The quick strokes of a roll overlap, so each is softer.
   const v = startVoice(midi, at, .005, s.gain * n.level * (sec < .13 ? .5 : 1), { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
   endVoice(v, t + Math.min(1.6, Math.max(.35, sec)), .3);
+}
+// A stroke on the snare drum. The takes alternate like the two sticks.
+function tap(n, t) {
+  const s = SECTIONS.snare, b = pick(s, 'hit', n.level > .65 ? 'f' : 'p', n.midi);
+  const v = startVoice(n.midi, Math.max(ctx.currentTime, t - LEAD), .005, s.gain * n.level, { sample: b, head: b.at, out: s.out });
+  endVoice(v, t + .4, .2);
+}
+// A harp string rings on after the note.
+function ring(n, midi, t, sec) {
+  const s = SECTIONS.harp, b = pick(s, 'plucked', 'p', midi);
+  const v = startVoice(midi, Math.max(ctx.currentTime, t - LEAD), .005, s.gain * n.level, { sample: b, head: b.at, shift: 2 ** ((midi - b.midi) / 12), out: s.out });
+  endVoice(v, t + Math.min(2.4, Math.max(.8, sec)), .5);
 }
 // A piano note dies away by itself, and is damped when the key comes up, or the pedal if it is down.
 function hammer(n, midi, t, sec) {

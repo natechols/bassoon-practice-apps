@@ -1,5 +1,5 @@
 // Where each note is in the MP3 files here. Written by tools/make_orchestra.py.
-// Each row: kind (long, short, keys, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
+// Each row: kind (long, short, keys, hit, struck or plucked, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.
 export const LEAD = 0.05; // how far into each note its attack comes, in seconds
 export const SAMPLES = {
   violins: [
@@ -477,5 +477,23 @@ export const SAMPLES = {
     ["keys", "f", 73, 69.45, 3.0],
     ["keys", "f", 75, 72.6, 3.0],
     ["keys", "f", 76, 75.75, 3.0],
+  ],
+  harp: [
+    ["plucked", "p", 48, 0.15, 4.0],
+    ["plucked", "p", 52, 4.3, 4.0],
+    ["plucked", "p", 55, 8.45, 4.0],
+    ["plucked", "p", 59, 12.6, 4.0],
+    ["plucked", "p", 62, 16.75, 4.0],
+    ["plucked", "p", 65, 20.9, 4.0],
+    ["plucked", "p", 69, 25.05, 4.0],
+    ["plucked", "p", 72, 29.2, 2.5],
+    ["plucked", "p", 76, 31.85, 2.5],
+    ["plucked", "p", 79, 34.5, 2.5],
+  ],
+  snare: [
+    ["hit", "f", 38, 0.15, 0.8],
+    ["hit", "f", 38, 1.1, 0.8],
+    ["hit", "p", 38, 2.05, 0.8],
+    ["hit", "p", 38, 3.0, 0.8],
   ],
 };

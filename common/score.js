@@ -130,7 +130,9 @@ function makeBar(bar, sig, clefAt) {
     const count = t[0].data.tuplet;
     if (count) {
       // Groups of three carry a 3 only at the start of the bar.
-      const u = new VF.Tuplet(t, { numNotes: count, notesOccupied: { 2: 3, 3: 2, 5: 4, 6: 4, 11: 8 }[count], bracketed: false, ratioed: false });
+      const u = new VF.Tuplet(t, { numNotes: count, notesOccupied: { 2: 3, 3: 2, 5: 4, 6: 4, 11: 8 }[count], bracketed: false, ratioed: false,
+        // Below the beam where the notes have lines and dots above them.
+        location: t.every(n => n.data.portato && n.getStemDirection() < 0) ? VF.Tuplet.LOCATION_BOTTOM : VF.Tuplet.LOCATION_TOP });
       u.show = count !== 3 || !i;
       return u;
     }
@@ -241,6 +243,7 @@ function render(extra) {
       if (title) svgEl('text', { class: 'text', x: first !== m.notes[0] ? first.getAbsoluteX() - (title.words === 'SOLO' ? 26 : 4) : i ? first.getAbsoluteX() - 4 : x + row.head, y: top - 14 - hi * 5 - (m.bar.heading ? 22 : m.tups[0]?.show ? 16 : 0) }, svg).textContent = title.words;
       if (m.bar.segno) svgEl('text', { class: 'segno', x: x + (i ? 4 : row.head - 22), y: top - 20 - hi * 5 }, svg).textContent = '\uE047';
       if (m.bar.sign) svgEl('text', { class: 'text', x: x + width - 4, y: top - 24 - hi * 5, 'text-anchor': 'end' }, svg).textContent = m.bar.sign;
+      for (const v of m.notes) if (v.data.breath) svgEl('text', { class: 'segno', x: v.getAbsoluteX() + 15, y: top - 4 }, svg).textContent = '\uE4CE';
       for (const v of m.notes) if (v.data.caesura) svgEl('text', { class: 'segno', x: v.getAbsoluteX() + 16, y: top + 1 }, svg).textContent = '\uE4D1';
       for (const v of m.notes) {
         const el = v.getSVGElement?.(), X = v.getAbsoluteX();
