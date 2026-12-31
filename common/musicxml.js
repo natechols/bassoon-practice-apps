@@ -4,6 +4,7 @@ import { LETTERS, NATURAL, alterIn } from './theory.js';
 
 const VALUES = { whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 32, '64th': 64 };
 const EPS = 1e-6;
+const DRUM = 38;                                           // the note given to a drum without pitch
 const text = (el, path) => el.querySelector(path)?.textContent;
 
 // The order in which bars are played, as a list of jumps { from, to }: at the place from, go on at to.
@@ -89,15 +90,15 @@ function readPart(part) {
       } else if (el.tagName === 'backup') at -= span;
       else if (el.tagName === 'forward') { at += span; end = Math.max(end, at); }
       else if (el.tagName === 'note') {
-        const pitch = el.querySelector('pitch'), tone = pitch && readPitch(pitch), has = s => !!el.querySelector(s);
+        const pitch = el.querySelector('pitch'), has = s => !!el.querySelector(s), tone = pitch ? readPitch(pitch) : has('unpitched') ? { letter: 'E', octave: 4, alter: 0, midi: DRUM } : null;
         if (tone) {
           altered[tone.letter + tone.octave] = tone.alter;
-          tone.midi += transpose; tone.tied = has('tie[type=stop]'); tone.tie = has('tie[type=start]');
+          tone.midi += transpose + (has('harmonic') ? 12 : 0); tone.tied = has('tie[type=stop]'); tone.tie = has('tie[type=start]');
         }
         if (has('chord')) { chord.tones.push(tone); continue; }
         const type = text(el, 'type');
         chord = { bar, voice: text(el, 'voice') || '1', at, clef, len: span, grace: has('grace'), cue: has('type[size=cue]'), slash: has('grace[slash=yes]'), value: VALUES[type] || 1, dot: el.querySelectorAll('dot').length, rest: !tone, tones: tone ? [tone] : [],
-          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato') || has('staccatissimo'), wedge: has('staccatissimo'), tenuto: has('tenuto'), caesura: has('caesura'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
+          open: has('slur[type=start]'), close: has('slur[type=stop]'), stac: has('staccato') || has('staccatissimo'), wedge: has('staccatissimo'), tenuto: has('tenuto'), portato: has('staccato') && has('tenuto'), caesura: has('caesura'), breath: has('breath-mark'), courtesy: has('accidental[cautionary=yes]'), accent: has('accent') || has('strong-accent'), tuplet: +(text(el, 'actual-notes') || 0), tupletHidden: has('tuplet[show-number=none]'), tupletEnd: has('tuplet[type=stop]'),
           trill: has('trill-mark'), prall: has('inverted-mordent'), turn: has('turn'), lowered: text(el, 'accidental-mark'), hold: has('fermata'),
           tremolo: +(text(el, 'tremolo') || 0), beam: { begin: 1, end: 2 }[text(el, 'beam')] || 0 };
         if (chord.trill || chord.turn || chord.prall) chord.upper = next(tone, 1, altered, sig) + transpose;
@@ -146,11 +147,12 @@ export function toPiece({ bars, voices, marks }, time, beat = 1) {
 //   bar, voice  where it is written
 //   joined  whether it is slurred to the note before; into: to the note after
 //   ring    the place where the pedal comes up, for a note played on a piano with the pedal down
+//   portato  whether it is one of the separate, nearly full notes marked with a line and a dot
 //   stac, trill and prall, a short trill (each the MIDI number of its upper note), and fades, for a forte-piano that dies away
 export function perform({ voices, dynamics, pedals }) {
   const out = [];
   for (const line of Object.values(voices)) {
-    let slurred = false, before = [], graces = [];         // before: what the last chord sounds
+    let slurred = false, apart = false, before = [], graces = [];     // before: what the last chord sounds; apart: whether it was portato
     const ties = {};
     line.forEach((n, i) => {
       if (n.grace) { graces.push(n); return; }
@@ -160,6 +162,9 @@ export function perform({ voices, dynamics, pedals }) {
       if (n.open) slurred = true;
       if (n.rest) { before = []; graces = []; return; }
       let { at, len } = n, led = was;
+      // Portato notes are tongued, though they stand under a slur.
+      if ((n.portato || apart) && !n.tones[0].tied) { led = false; for (const b of before) b.into = false; }
+      apart = n.portato;
       // Small notes at the end of the bar before, as after a trill, are apart from a single one before this note.
       const ending = graces.length > 1 && graces.at(-2).bar < graces.at(-1).bar ? graces.slice(0, -1) : [];
       if (ending.length) { squeeze(ending); graces = graces.slice(-1); }
@@ -189,7 +194,7 @@ export function perform({ voices, dynamics, pedals }) {
         [n.tones[0].midi, n.upper, n.tones[0].midi, n.lower, n.tones[0].midi].forEach((midi, k) => {
           before = add({ ...n, tones: [{ midi }] }, k ? at + len - (5 - k) * u : at, k ? u : len - 4 * u, loud, k > 0 || led, k < 4 || slurred, before);
         });
-      } else before = add(n, at, len, loud, led, slurred, before, ties);
+      } else before = add(n, at, len, loud, led, slurred && !n.portato, before, ties);
     });
   }
   return out.sort((a, b) => a.at - b.at);
@@ -204,7 +209,7 @@ export function perform({ voices, dynamics, pedals }) {
     return n.tones.map(tone => {
       const held = tone.tied && ties[tone.midi];
       delete ties[tone.midi];
-      const e = held || { at, len: 0, midi: tone.midi, bar: n.bar, voice: n.voice, ...loud, joined: joined && !again, stac: n.stac, trill: n.trill && tone === n.tones[0] ? n.upper : 0, prall: n.prall && tone === n.tones[0] ? n.upper : 0 };
+      const e = held || { at, len: 0, midi: tone.midi, bar: n.bar, voice: n.voice, ...loud, joined: joined && !again, stac: n.stac, portato: n.portato, trill: n.trill && tone === n.tones[0] ? n.upper : 0, prall: n.prall && tone === n.tones[0] ? n.upper : 0 };
       e.len += len; e.into = into;
       const pedal = pedals.find(p => p.at <= at + EPS && p.until > at + EPS);
       if (pedal) e.ring = pedal.until;

@@ -13,6 +13,7 @@ Interactive practice applets for bassoon, with adjustable accompaniment.
 - `lidarti/`: a play-along for Lidarti's Six Duos, Op. 5, in the version for two bassoons, as either player
 - `delcambre/`: a play-along for Delcambre's Six Duos Concertants for Two Bassoons, Op. 3, as either player
 - `weissenborn/`: a play-along for Weissenborn's Capriccio, Op. 14, with piano
+- `bolero/`: a play-along for the bassoon solo of Ravel's *Boléro*
 
 Each shows the notes on screen, plays them and highlights the current one.
 
@@ -301,13 +302,34 @@ separate machine reading of the same pages; where the two differed, the print wa
 The piece is [on IMSLP](https://imslp.org/wiki/Capriccio,_Op.14_(Weissenborn,_Julius)). Hairpins and the piano's pedal marks
 are shown only in the full score. `weissenborn/capriccio.xml` can also be opened in notation programs such as MuseScore.
 
+## Boléro play-along
+
+`bolero/` plays bars 39 to 57 of Ravel's *Boléro*, where the first bassoon has the solo, with flute, snare drum,
+harp and plucked violas and cellos. It works like the Mozart play-along.
+
+- It starts two bars before the solo and ends after the first beat of bar 57.
+- Settings has a volume for the snare drum, which doesn't depend on the volume of the rest of the orchestra.
+- When all of it repeats, bar 57 leads straight into the second beat of bar 39, so the rhythm never breaks.
+  When a later bar comes first, the rest of bar 57 is silent.
+- It starts at 72 quarter notes a minute. The score says only *Tempo di Bolero moderato assai*, so this is a suggestion.
+
+The score was typeset by Nicolas Sceaux ([Éditions Nicolas Sceaux](http://nicolas.sceaux.free.fr), 2016), and is
+marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The notes were transcribed from its PDF to
+MusicXML, and compared by program with the positions of the notes there. These things are different:
+
+- The clarinet's last note, on the first beat of bar 39, is left out. It ends the solo before this one.
+- The *p* of the accompaniment stands at the start of bar 39. In the score most of the parts reach it a note or a beat later.
+
+The harp plays harmonics, which sound an octave higher than written. `bolero/bolero.xml` can also be opened in
+notation programs such as MuseScore.
+
 ## Files
 
 - `index.html`: links to the apps
-- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`: one folder per app, with its page, the styles only it
+- `scales/`, `herzberg/`, `milde/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`, `bolero/`: one folder per app, with its page, the styles only it
   uses and its `app.js`. `herzberg/patterns.js` works out the patterns, and
   `milde/studies.js` holds the notes of the studies as text.
-  `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/` and `weissenborn/` hold their scores as MusicXML.
+  `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/` and `bolero/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
   - `style.css`: the look of every page; `score.css`: layout for pages built around a long piece
   - `fonts/`: the font of the number displays, and a stand-in for Times New Roman
@@ -317,7 +339,7 @@ are shown only in the full score. `weissenborn/capriccio.xml` can also be opened
   - `engrave.js`: helpers for drawing music with VexFlow
   - `score.js`: draws a piece of any length from text, in a format described there; `player.js`:
     plays it in step
-  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/` and `weissenborn/`;
+  - `playalong.js`: the page of a play-along with orchestra or piano, for `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/` and `bolero/`;
     `musicxml.js` reads the score, `orchestra.js` plays it and `fullscore.js` shows it
 - `straight/`: one bassoon sample per note, named by MIDI number (22 to 89), tuned to equal
   temperament at A=440

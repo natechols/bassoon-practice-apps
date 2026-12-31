@@ -30,7 +30,7 @@ GAP = 0.15             # silence between samples
 LOUD, PEAK = 0.1, 0.16  # level of a held note, and of the attack of a short one
 
 # instrument: [(kind, layer, folder, the parts of the file names after the note, lowest and highest note)]
-# kind is "long" for held notes, "short" for spiccato, "keys" for the harpsichord, "hit" for drums and "struck" for the piano; layer is "p" or "f".
+# kind is "long" for held notes, "short" for spiccato, "keys" for the harpsichord, "hit" for drums, "struck" for the piano and "plucked" for the harp; layer is "p" or "f".
 # The plucked notes of all the strings are together, and there kind is the section.
 INSTRUMENTS = {
     "violins": [("long", "p", "Strings/Violin Section/susVib", ["v1"], 55, 86),
@@ -66,6 +66,10 @@ INSTRUMENTS = {
              ("basses", "p", "Strings/Solo Contrabass/Pizz", ["v1_rr1", "v1_rr2"], 28, 48)],
     "piano": [("struck", "p", "Keys/Upright Piano", ["dyn2"], 25, 97),
               ("struck", "f", "Keys/Upright Piano", ["dyn3"], 25, 97)],
+    "harp": [("plucked", "p", "Strings/Harp", ["mf"], 48, 81)],
+    # Strokes with the snares on. A snare drum has no pitch, so its note is only a name.
+    "snare": [("hit", "p", "Percussion", ["HitSN_v5_rr1", "HitSN_v5_rr2"], 38, 38),
+              ("hit", "f", "Percussion", ["HitSN_v7_rr1", "HitSN_v7_rr2"], 38, 38)],
     "harpsichord": [("keys", "f", "Chordophones/Zithers/Harpsichord, Italian/Sustains/stop1", ["1"], 35, 76)],
 }
 # The five drums as recorded: the frequency of each one's main tone, and the note it is tuned to here.
@@ -104,9 +108,11 @@ def retune(x, cents):
 def prepare(job):
     path, midi, kind = job
     x = load(path)
+    if path.name.startswith("Snare"):
+        return prepare_snare(x)
     if kind == "hit":
         return prepare_drum(x, path, midi)
-    if kind == "struck":
+    if kind in ("struck", "plucked"):
         return prepare_piano(x, midi)
     if kind == "keys":
         return prepare_string(x, midi)
@@ -144,8 +150,20 @@ def prepare_drum(x, path, midi):
     return x
 
 
+def prepare_snare(x):
+    """A stroke on the snare drum."""
+    level = rms(x, 0.003)
+    attack = int(np.argmax(level > level.max() * 0.3))
+    x = np.pad(x, (RATE, RATE))[attack + RATE - int(LEAD * RATE):][:int(0.8 * RATE)]
+    x = x / rms(x, 0.05).max() * PEAK
+    fade_in, fade_out = int(0.03 * RATE), int(0.3 * RATE)
+    x[:fade_in] *= np.sin(np.linspace(0, np.pi / 2, fade_in)) ** 2
+    x[-fade_out:] *= np.cos(np.linspace(0, np.pi / 2, fade_out)) ** 2
+    return x
+
+
 def prepare_piano(x, midi):
-    """A piano note, left to die away."""
+    """A piano or harp note, left to die away."""
     level = rms(x, 0.005)
     attack = int(np.argmax(level > level.max() * 0.3))
     x = np.pad(x, (RATE, 0))[attack + RATE - int(LEAD * RATE):][:int(4.1 * RATE)]
@@ -189,6 +207,10 @@ def main():
             found = []
             for kind, layer, folder, takes, low, high in sets:
                 for path in sorted((source / folder).glob("*.wav")):
+                    if name == "snare":
+                        if path.stem.removeprefix("Snare2-").removesuffix("_Sum") in takes:
+                            found.append((low, kind, layer, path))
+                        continue
                     if kind == "hit":
                         drum, take = re.match(r"Timpani(\d)_Hit_(.+)_Sum", path.name).groups()
                         if take in takes or (drum == "1" and layer == "f" and take.startswith("v3")):  # drum 1 has no v4
@@ -201,7 +223,7 @@ def main():
                             found.append((midi, kind, layer, path))
                         continue
                     m = re.search(r"_([A-G]#?)(\d)_(.+)\.wav$", path.name)
-                    midi = 12 * (int(m[2]) + 2) + PITCH[m[1]]       # these files call middle C C3
+                    midi = 12 * (int(m[2]) + (1 if name == "harp" else 2)) + PITCH[m[1]]  # middle C is C4 for the harp, and C3 for the rest
                     if m[3] in takes and low <= midi <= high:
                         found.append((midi, kind, layer, path))
             if not found:
@@ -221,7 +243,7 @@ def main():
     lines = [f"  {name}: [\n" + "".join(f"    {json.dumps(r)},\n" for r in rows) + "  ],\n" for name, rows in listing.items()]
     (OUT / "samples.js").write_text(
         "// Where each note is in the MP3 files here. Written by tools/make_orchestra.py.\n"
-        "// Each row: kind (long, short, keys, hit or struck, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
+        "// Each row: kind (long, short, keys, hit, struck or plucked, or the section for plucked notes), layer (p or f), MIDI number, start and length in seconds.\n"
         f"export const LEAD = {LEAD}; // how far into each note its attack comes, in seconds\n"
         "export const SAMPLES = {\n" + "".join(lines) + "};\n")
 
