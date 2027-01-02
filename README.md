@@ -110,6 +110,10 @@ programs such as MuseScore.
   note is. In `3+2/4` the quarter notes are still the beats, and the second group starts with a click
   between the other two in pitch.
 - Where beats differ in length, the tempo counts quarter notes.
+- The Drone button opens the settings of an optional drone, which sounds while the metronome runs. It is a
+  pure tone, or a held note of an orchestral instrument: flute, oboe, bassoon, horn, trumpet, violins,
+  violas, cellos or double bass. Only the octaves that the instrument can play are offered. The note is
+  written at the pitch it sounds, on a staff below the beats, and A can be tuned from 415 to 466.
 - Changes made while it plays are taken up at once, and start the count of repeats again. A new
   starting tempo also becomes the current one.
 
@@ -351,7 +355,8 @@ notation programs such as MuseScore.
 
 - `index.html`: links to the apps
 - `scales/`, `herzberg/`, `milde/`, `metronome/`, `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/`, `bolero/`: one folder per app, with its page, the styles only it
-  uses and its `app.js`. `herzberg/patterns.js` works out the patterns, `metronome/pattern.js` reads typed rhythms, and
+  uses and its `app.js`. `herzberg/patterns.js` works out the patterns, `metronome/pattern.js` reads typed rhythms,
+  `metronome/drone.js` plays the drone, and
   `milde/studies.js` holds the notes of the studies as text.
   `mozart/`, `weber/`, `vivaldi/`, `ozi/`, `dieter/`, `lidarti/`, `delcambre/`, `weissenborn/` and `bolero/` hold their scores as MusicXML.
 - `common/`: code and styles shared by the apps
