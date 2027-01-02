@@ -97,9 +97,11 @@ programs such as MuseScore.
 
 - Starts at 60 beats a minute, or any tempo from 20 to 200.
 - Goes up by 0 to 20 bpm after every 0 to 100 repeats of the pattern, which is one bar unless a longer
-  one is typed. It starts out at 0 bpm every 4 repeats, and a 0 in either place keeps the tempo steady.
+  one is typed. It starts out at 0 bpm, and a 0 in either place keeps the tempo steady.
+- Choosing another rhythm sets the repeats to 16 for one beat (1/4, which it starts in), 8 for two (2/4 or
+  6/8) and 4 for more. They can then be changed.
 - Stops going up at the highest tempo, 200 unless you change it.
-- The first beat of each bar has a higher click. There are buttons for 2/4, 3/4, 4/4 and 6/8, and a
+- The first beat of each bar has a higher click. There are buttons for 1/4, 2/4, 3/4, 4/4 and 6/8, and a
   menu of other time signatures. In 6/8, 9/8 and 12/8 the beat is a dotted quarter note.
 - Other rhythms can be typed, the way time signatures are printed. `3/4 + 6/8` repeats a bar of each,
   with the eighth note held constant, and `3+3+2/8` is one bar with its eighth notes in those groups.

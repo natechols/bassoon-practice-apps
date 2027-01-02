@@ -7,9 +7,9 @@ import { parsePattern } from './pattern.js';
 
 const FIELDS = ['bpm', 'up', 'repeats', 'top', 'click'];
 const PRESETS = [...document.querySelectorAll('#times button')], OTHERS = [...$('other').options].map(o => o.value).filter(Boolean);
-const { saved, save: store } = settings('progressive-metronome', FIELDS);
+const { saved, save: store } = settings('progressive-metronome-3', FIELDS);
 let pattern, beats;                   // what is played, from pattern.js, and its beats in one list
-try { read(saved.time); } catch { read('4/4'); }
+try { read(saved.time); } catch { read('1/4'); }
 function read(text) { pattern = parsePattern(text); beats = pattern.bars.flatMap(b => b.beats); }
 const save = () => store({ time: pattern.text });
 
@@ -105,19 +105,24 @@ function light(i) {
   if (top < 0 || bottom > floor) scrollBy(0, top - 24);
 }
 
+// How many repeats a pattern has before the tempo goes up, until the player changes it.
+const usual = () => ({ 1: 16, 2: 8 })[beats.length] || 4;
 // Play and show another pattern. It is left as it was if the text can't be read.
 function setTime(text) {
+  const before = pattern.text;
   try { read(text); $('wrong').textContent = ''; } catch (e) { $('wrong').textContent = e.message; $('own').setAttribute('aria-invalid', true); return; }
   const now = pattern.text;
+  if (now !== before) $('repeats').value = last.repeats = usual();
   $('own').value = now; $('own').removeAttribute('aria-invalid');
   for (const b of PRESETS) b.setAttribute('aria-pressed', b.dataset.t === now);
   $('other').value = OTHERS.includes(now) ? now : '';
   $('unit').textContent = pattern.unitName + ' a minute';
   light(-1); beat = round = 0; tr.queue = [];   // when playing, the next click starts the pattern
   render(); save();
+  if (!tr.playing) idle();
 }
 for (const b of PRESETS) b.addEventListener('click', () => setTime(b.dataset.t));
-$('other').addEventListener('change', e => setTime(e.target.value || '4/4'));
+$('other').addEventListener('change', e => setTime(e.target.value || '1/4'));
 $('own').addEventListener('change', e => setTime(e.target.value));
 $('own').addEventListener('keydown', e => {
   if (e.key === 'Enter') e.target.blur();  // which takes up the change
@@ -138,5 +143,5 @@ bindControls(FIELDS, f => {
 });
 bindPlay(tr.toggle);
 bindScreen();
-setTime(pattern.text); idle();
+setTime(pattern.text);
 keepDrawn($('music'), render);
