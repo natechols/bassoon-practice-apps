@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Progressive metronome</title>
-<meta name="claude:search" content="A metronome that speeds up as you practise. Controls set the starting tempo, how many beats a minute to add, after how many repeats of the pattern to add them, and the fastest tempo to reach. The first beat of each bar has a higher click, with buttons for 1/4, 2/4, 3/4, 4/4 and 6/8 and a menu of other time signatures. A text box takes sequences of bars such as 3/4 + 6/8 and groups within a bar such as 3+3+2/8. Shows the current tempo in large figures and the bars as notes with the current beat highlighted. Black notes on white music paper with a dark control panel and blue LED displays.">
+<meta name="claude:search" content="A metronome that speeds up as you practise. Controls set the starting tempo, how many beats a minute to add, after how many repeats of the pattern to add them, and the fastest tempo to reach. The first beat of each bar has a higher click, with buttons for 1/4, 2/4, 3/4, 4/4 and 6/8 and a menu of other time signatures. A text box takes sequences of bars such as 3/4 + 6/8 and groups within a bar such as 3+3+2/8. An optional drone holds a chosen note, as a pure tone or an orchestral instrument, with an adjustable reference pitch, and is shown on a staff of its own. Shows the current tempo in large figures and the bars as notes with the current beat highlighted. Black notes on white music paper with a dark control panel and blue LED displays.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../common/favicon.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../common/favicon.svg" sizes="any" type="image/svg+xml">
@@ -11,7 +11,10 @@
 <link rel="modulepreload" href="../common/sound.js">
 <link rel="modulepreload" href="../common/transport.js">
 <link rel="modulepreload" href="../common/engrave.js">
+<link rel="modulepreload" href="../common/theory.js">
+<link rel="modulepreload" href="../orchestra/samples.js">
 <link rel="modulepreload" href="pattern.js">
+<link rel="modulepreload" href="drone.js">
 <style>
 h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(84px,15vw,150px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
 #unit{font-size:clamp(20px,2.6vw,26px);color:var(--soft)}
@@ -23,10 +26,13 @@ h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(
 #own[aria-invalid]{border-color:#ff9d94}
 #wrong{grid-column:1/-1;color:#ffb4ac;font:14px var(--label)}#wrong:empty{display:none}
 #music{margin-top:22px;cursor:auto}
-.go{column-gap:20px;grid-template-columns:minmax(110px,150px) repeat(4,auto) minmax(90px,1fr) 44px}
-@media(max-width:1130px){.go{grid-template-columns:repeat(4,minmax(0,1fr))}.keys{grid-column:auto}#play,#volume,.keys{grid-row:2}#volume{grid-column:span 2}}
-@media(max-width:820px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}#play,#volume,.keys{grid-row:auto}#play{grid-column:1/-1;min-height:48px}#volume{grid-column:auto}.keys{justify-self:end}}
+.go{column-gap:20px;grid-template-columns:minmax(110px,150px) repeat(4,auto) minmax(90px,1fr) auto}
+#set .f{grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:12px 20px}
+@media(max-width:1200px){.go{grid-template-columns:repeat(4,minmax(0,1fr))}.keys{grid-column:auto}#play,#volume,.keys{grid-row:2}#volume{grid-column:span 2}}
+@media(max-width:820px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}#play,#volume,.keys{grid-row:auto}#play{grid-column:1/-1;min-height:48px}#volume{grid-column:auto}}
+@media(max-width:900px){#set .f{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.what{grid-template-columns:minmax(0,1fr)}#times{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.7fr)}}
+@media(max-width:560px){#set .f{grid-template-columns:repeat(2,minmax(0,1fr))}#set{max-height:none}.keys{grid-column:auto;align-self:end}#more{min-height:44px}}
 @media(max-height:560px){.panel{position:static}}
 </style></head><body>
 <main>
@@ -48,10 +54,18 @@ h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(
 <div><label for="up">Go up by (bpm)</label><div class="num"><button data-f="up" data-d="-1" aria-label="Smaller increase">−</button><input id="up" type="number" inputmode="numeric" min="0" max="20" value="0"><button data-f="up" data-d="1" aria-label="Larger increase">+</button></div></div>
 <div><label for="repeats">Every (repeats)</label><div class="num"><button data-f="repeats" data-d="-1" aria-label="Fewer repeats">−</button><input id="repeats" type="number" inputmode="numeric" min="0" max="100" value="16"><button data-f="repeats" data-d="1" aria-label="More repeats">+</button></div></div>
 <div><label for="top">Highest tempo</label><div class="num"><button data-f="top" data-d="-2" aria-label="Lower limit">−</button><input id="top" type="number" inputmode="numeric" min="20" max="300" value="200"><button data-f="top" data-d="2" aria-label="Higher limit">+</button></div></div>
-<label id="volume">Volume<input id="click" type="range" min="0" max="100" value="80"></label>
+<label id="volume">Click volume<input id="click" type="range" min="0" max="100" value="80"></label>
 <input id="vol" type="hidden" value="0"><!-- sound.js expects a bassoon volume -->
-<div class="keys"><button id="wide" aria-pressed="false" hidden></button></div>
+<div class="keys"><button id="wide" aria-pressed="false" hidden></button><button id="more" aria-expanded="false" aria-controls="set">Drone</button></div>
 </div>
+<div id="set" hidden><div class="f">
+<label class="chk"><input id="drone" type="checkbox">Play a drone</label>
+<div><label for="note">Note</label><select id="note"></select></div>
+<div><label for="octave">Octave</label><select id="octave"></select></div>
+<div><label for="sound">Sound</label><select id="sound"></select></div>
+<label>Drone volume<input id="dronevol" type="range" min="0" max="100" value="60"></label>
+<div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
+</div></div>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
 <script type="module" src="app.js"></script>
